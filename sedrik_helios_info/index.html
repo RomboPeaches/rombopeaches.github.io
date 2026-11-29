@@ -1,222 +1,128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f1e9">
-  <title>Sedrik &amp; Helios — Reference</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #f4f1e9;
-      --ink: #242722;
-      --muted: #77796f;
-      --rule: #d8d4c9;
-      --accent: #7a4d35;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    main {
-      width: min(100% - 40px, 900px);
-      margin: 0 auto;
-      padding: 54px 0 64px;
-    }
-    header {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 24px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid var(--ink);
-    }
-    .eyebrow, .section-label, .count {
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 650;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 7px 0 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(36px, 7vw, 58px);
-      font-weight: 400;
-      letter-spacing: -.055em;
-      line-height: .98;
-    }
-    .edition {
-      color: var(--muted);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 13px;
-      font-style: italic;
-      white-space: nowrap;
-      padding-bottom: 4px;
-    }
-    .sections {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 42px;
-    }
-    section {
-      padding: 21px 0 17px;
-      border-bottom: 1px solid var(--rule);
-      break-inside: avoid;
-    }
-    section.wide { grid-column: 1 / -1; }
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    h2 {
-      margin: 0;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    .links {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 24px;
-    }
-    .links.single { grid-template-columns: 1fr; }
-    a {
-      display: block;
-      min-width: 0;
-      padding: 5px 0;
-      color: var(--ink);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: color .15s ease, border-color .15s ease;
-    }
-    a:hover, a:focus-visible {
-      color: var(--accent);
-      border-color: currentColor;
-      outline: none;
-    }
-    a::after {
-      content: "↗";
-      float: right;
-      margin-left: 8px;
-      color: #a19d91;
-      font-size: 11px;
-    }
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding-top: 16px;
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    @media (max-width: 620px) {
-      main { width: min(100% - 32px, 500px); padding-top: 36px; }
-      header { align-items: start; flex-direction: column; gap: 12px; }
-      .edition { padding: 0; }
-      .sections { grid-template-columns: 1fr; }
-      section.wide { grid-column: auto; }
-      .links { grid-template-columns: 1fr; }
-    }
-    @media print {
-      body { background: white; }
-      main { width: 100%; padding: 20px 0; }
-      a { color: black; }
-      a::after { display: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Smith — Character Sheet</title>
+<style>
+:root{
+ --bg:#101317;--panel:#191e23;--line:#2c353b;--text:#e9eee9;--muted:#91a09f;
+ --mint:#78e0c1;--gold:#e5bc75;--blue:#8eb8ef;--rose:#e59a9d;--violet:#c3a5ed;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px clamp(16px,4vw,48px) 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#1d2829,#171a20)}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;margin:0}header p{margin:5px 0;color:var(--muted)}
+.topline{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.chip{border:1px solid var(--line);border-radius:100px;padding:5px 10px;color:var(--muted);font-size:12px}
+.chip strong{color:var(--text)}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow:auto;padding:10px 16px;background:#101317eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:7px 11px;border-radius:8px;font-size:12px}
+nav a:hover,nav a.active{background:#26302f;color:var(--mint)}
+main{max-width:1100px;margin:auto;padding:20px clamp(12px,3vw,30px) 60px}
+section{margin:24px 0;scroll-margin-top:70px}
+.section-title{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+.section-title:after{content:"";height:1px;flex:1;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.stat{font-size:30px;font-weight:750;letter-spacing:-.04em}
+.stat small{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
+.mint{color:var(--mint)}.gold{color:var(--gold)}.blue{color:var(--blue)}.rose{color:var(--rose)}.violet{color:var(--violet)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row span:first-child{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+td a{color:var(--mint);text-decoration:none}td a:hover{text-decoration:underline}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.badge{display:inline-block;padding:3px 7px;border-radius:6px;background:#283330;color:var(--mint);font-size:11px}
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:650}details p,details ul{color:var(--muted);margin-bottom:3px}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px 14px}
+.skill{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line)}
+.skill span{color:var(--muted)}.skill b{color:var(--mint)}
+.small{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:68px;background:#111;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:7px}
+button{background:#26302f;border:1px solid var(--line);color:var(--mint);padding:7px 10px;border-radius:8px;cursor:pointer}
+button:hover{background:#354340}
+@media(max-width:600px){table{min-width:540px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:11px}.stat{font-size:26px}}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <div>
-        <div class="eyebrow">Character reference / D&amp;D 5e</div>
-        <h1>Sedrik <span style="color:#a7a397">&amp;</span> Helios</h1>
-      </div>
-      <div class="edition">Field notes &amp; references</div>
-    </header>
-
-    <div class="sections">
-      <section>
-        <div class="section-head"><h2>Build &amp; lineage</h2><span class="count">01 — 03</span></div>
-        <div class="links single">
-          <a href="https://dnd2024.wikidot.com/feat:mythal-touched" target="_blank" rel="noopener">Mythal Touched</a>
-          <a href="https://chicken-dinner.com/5e/5e-point-buy.html#customrace&amp;NA&amp;8&amp;15&amp;14&amp;15&amp;10&amp;8&amp;0&amp;0&amp;27&amp;15&amp;8&amp;19&amp;15&amp;12&amp;9&amp;7&amp;5&amp;4&amp;3&amp;2&amp;1&amp;0&amp;1&amp;2&amp;4&amp;6&amp;9&amp;4&amp;5&amp;4&amp;6&amp;4&amp;4" target="_blank" rel="noopener">Point Buy Calculator</a>
-          <a href="https://dnd5e.wikidot.com/lineage:autognome-ua" target="_blank" rel="noopener">Autognome (UA)</a>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head"><h2>Class &amp; origin</h2><span class="count">04 — 06</span></div>
-        <div class="links single">
-          <a href="https://dnd2024.wikidot.com/artificer:main#Spellcasting" target="_blank" rel="noopener">Artificer</a>
-          <a href="https://dnd2024.wikidot.com/artificer:battle-smith" target="_blank" rel="noopener">Battle Smith</a>
-          <a href="https://dnd2024.wikidot.com/background:house-medani-heir" target="_blank" rel="noopener">House Medani Heir</a>
-          <a href="https://dnd2024.wikidot.com/feat:mark-of-detection" target="_blank" rel="noopener">Mark of Detection</a>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head"><h2>Magic items</h2><span class="count">07 — 12</span></div>
-        <div class="links single">
-          <a href="https://dnd2024.wikidot.com/magic-item:dazzling-weapon" target="_blank" rel="noopener">Dazzling Weapon</a>
-          <a href="https://dnd2024.wikidot.com/magic-item:repulsion-shield" target="_blank" rel="noopener">Repulsion Shield</a>
-          <a href="https://dnd2024.wikidot.com/magic-item:lantern-of-revealing" target="_blank" rel="noopener">Lantern of Revealing</a>
-          <a href="https://dnd2024.wikidot.com/magic-item:shield-1-2-or-3" target="_blank" rel="noopener">Shield, +1 / +2 / +3</a>
-          <a href="https://dnd2024.wikidot.com/magic-item:weapon-1-2-or-3" target="_blank" rel="noopener">Weapon, +1 / +2 / +3</a>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head"><h2>Equipment &amp; class list</h2><span class="count">13 — 15</span></div>
-        <div class="links single">
-          <a href="https://dnd2024.wikidot.com/artificer:spell-list" target="_blank" rel="noopener">Artificer Spell List</a>
-          <a href="https://dnd2024.wikidot.com/equipment:weapon" target="_blank" rel="noopener">Weapons</a>
-        </div>
-      </section>
-
-      <section class="wide">
-        <div class="section-head"><h2>Spells</h2><span class="count">Cantrips &amp; leveled</span></div>
-        <div class="links">
-          <a href="https://dnd2024.wikidot.com/spell:mending" target="_blank" rel="noopener">Mending</a>
-          <a href="https://dnd2024.wikidot.com/spell:guidance" target="_blank" rel="noopener">Guidance</a>
-          <a href="https://dnd2024.wikidot.com/spell:prestidigitation" target="_blank" rel="noopener">Prestidigitation</a>
-          <a href="https://dnd2024.wikidot.com/spell:heroism" target="_blank" rel="noopener">Heroism</a>
-          <a href="https://dnd2024.wikidot.com/spell:shield" target="_blank" rel="noopener">Shield</a>
-          <a href="https://dnd2024.wikidot.com/spell:cure-wounds" target="_blank" rel="noopener">Cure Wounds</a>
-          <a href="https://dnd2024.wikidot.com/spell:detect-evil-and-good" target="_blank" rel="noopener">Detect Evil and Good</a>
-          <a href="https://dnd2024.wikidot.com/spell:faerie-fire" target="_blank" rel="noopener">Faerie Fire</a>
-          <a href="https://dnd2024.wikidot.com/spell:grease" target="_blank" rel="noopener">Grease</a>
-          <a href="https://dnd2024.wikidot.com/spell:feather-fall" target="_blank" rel="noopener">Feather Fall</a>
-          <a href="https://dnd2024.wikidot.com/spell:detect-magic" target="_blank" rel="noopener">Detect Magic</a>
-          <a href="https://dnd2024.wikidot.com/spell:detect-poison-and-disease" target="_blank" rel="noopener">Detect Poison and Disease</a>
-          <a href="https://dnd2024.wikidot.com/spell:sanctuary" target="_blank" rel="noopener">Sanctuary</a>
-          <a href="https://dnd2024.wikidot.com/spell:identify" target="_blank" rel="noopener">Identify</a>
-          <a href="https://dnd2024.wikidot.com/spell:see-invisibility" target="_blank" rel="noopener">See Invisibility</a>
-          <a href="https://dnd5e.wikidot.com/spell:vortex-warp" target="_blank" rel="noopener">Vortex Warp</a>
-          <a href="https://dnd2024.wikidot.com/spell:warding-bond" target="_blank" rel="noopener">Warding Bond</a>
-          <a href="https://dnd2024.wikidot.com/spell:shining-smite" target="_blank" rel="noopener">Shining Smite</a>
-          <a href="https://dnd2024.wikidot.com/spell:arcane-lock" target="_blank" rel="noopener">Arcane Lock</a>
-          <a href="https://dnd2024.wikidot.com/spell:enlarge-reduce" target="_blank" rel="noopener">Enlarge/Reduce</a>
-          <a href="https://dnd2024.wikidot.com/spell:tortoise-shell" target="_blank" rel="noopener">Tortoise Shell</a>
-        </div>
-      </section>
-    </div>
-
-    <footer>
-      <span>Personal campaign index</span>
-      <span>External references ↗</span>
-    </footer>
-  </main>
-</body>
-</html>
+<header>
+<h1>Battle Smith <span class="mint">/</span> Autognome</h1>
+<p>Level 7 Artificer · Battle Smith · Age 21 · Small Construct</p>
+<div class="topline">
+<span class="chip"><strong>AC 19</strong></span><span class="chip"><strong>Speed 30 ft.</strong></span>
+<span class="chip"><strong>PB +3</strong></span><span class="chip"><strong>Initiative +3</strong></span>
+<span class="chip"><strong>Size 1.50 m</strong></span><span class="chip">Passive Perception 10</span>
+</div>
+</header>
+<nav id="menu">
+<a href="#combat">Combat</a><a href="#spells">Spells</a><a href="#stats">Abilities</a><a href="#skills">Skills</a>
+<a href="#features">Features</a><a href="#gear">Equipment</a><a href="#species">Species</a><a href="#notes">Notes</a>
+</nav>
+<main>
+<section id="combat"><div class="section-title">Combat</div>
+<div class="grid">
+<div class="card"><h3>Character HP</h3><div class="controls"><input id="hp" type="number" min="0" max="45" value="45"><span class="small">/ 45 HP</span><button onclick="change('hp',-1)">−</button><button onclick="change('hp',1)">+</button></div><div class="small" id="hpbar"></div></div>
+<div class="card"><h3>Steel Defender</h3><div class="controls"><input id="defhp" type="number" min="0" max="40" value="40"><span class="small">/ 40 HP</span><button onclick="change('defhp',-1)">−</button><button onclick="change('defhp',1)">+</button></div><div class="small" id="defbar"></div></div>
+<div class="card"><h3>AC</h3><div class="stat mint">19</div><small>Natural Armor + Repulsion Shield (+1)</small></div>
+<div class="card"><h3>Initiative / PB</h3><div class="stat gold">+3 <small>/ +3</small></div></div>
+</div>
+<div class="grid" style="margin-top:10px">
+<div class="card"><h3>Weapons</h3><div class="row"><span>Lance</span><strong class="gold">+7 · 1d10+5 piercing</strong></div><div class="row"><span>Battle Axe</span><strong class="gold">+7 · 1d8+5 slashing</strong></div><div class="row"><span>Sunbeam Dagger (Griff)</span><strong class="gold">1d4</strong></div></div>
+<div class="card"><h3>Spell Combat</h3><div class="row"><span>Spell Save DC</span><strong class="violet">15</strong></div><div class="row"><span>Spell attack</span><strong class="violet">+7</strong></div><div class="row"><span>Arcane Focus</span><strong>Weapon</strong></div></div>
+</div></section>
+<section id="spells"><div class="section-title">Spellbook & resources</div>
+<div class="grid">
+<div class="card"><h3>Spell slots</h3><div class="row"><span>Level 1</span><strong class="violet">4</strong></div><div class="row"><span>Level 2</span><strong class="violet">2</strong></div><div class="row"><span>Level 3</span><strong class="violet">0</strong></div></div>
+<div class="card"><h3>Helios Repairs</h3><div class="stat gold">3 <small>uses · 2 remaining (as noted)</small></div></div>
+<div class="card"><h3>Spells</h3><div class="small">Click a spell for quick details and its reference.</div></div>
+</div>
+<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Lvl</th><th>Spell</th><th>Time</th><th>Range</th><th>Duration / note</th></tr></thead><tbody>
+<tr><td>0</td><td><a href="http://dnd2024.wikidot.com/spell:mending" target="_blank">Mending</a></td><td>A</td><td>Touch</td><td>Instant · casting 1 min</td></tr>
+<tr><td>0</td><td><a href="http://dnd2024.wikidot.com/spell:guidance" target="_blank">Guidance</a></td><td>A</td><td>10 ft.</td><td>1 round</td></tr>
+<tr><td>0</td><td><a href="http://dnd2024.wikidot.com/spell:prestidigitation" target="_blank">Prestidigitation</a></td><td>A</td><td>Touch</td><td>Up to 1 hour</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:heroism" target="_blank">Heroism</a></td><td>A</td><td>Touch</td><td>Concentration · 1 min</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:feather-fall" target="_blank">Feather Fall</a></td><td>R</td><td>60 ft.</td><td>1 minute</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:cure-wounds" target="_blank">Cure Wounds</a></td><td>A</td><td>Touch</td><td>Instant · 2d8</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:detect-evil-and-good" target="_blank">Detect Evil and Good</a></td><td>A</td><td>Self</td><td>Concentration · 10 min</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:shield" target="_blank">Shield</a></td><td>R</td><td>Self</td><td>1 minute</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:faerie-fire" target="_blank">Faerie Fire</a></td><td>A</td><td>60 ft.</td><td>Concentration · 1 min</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:detect-magic" target="_blank">Detect Magic</a></td><td>A</td><td>Self</td><td>Concentration · 10 min</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:detect-poison-and-disease" target="_blank">Detect Poison and Disease</a></td><td>A</td><td>Self</td><td>Concentration · 10 min</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:sanctuary" target="_blank">Sanctuary</a></td><td>BA</td><td>30 ft.</td><td>1 minute</td></tr>
+<tr><td>1</td><td><a href="http://dnd2024.wikidot.com/spell:identify" target="_blank">Identify</a></td><td>R</td><td>Touch</td><td>1 min or Ritual · Pearl 200G</td></tr>
+<tr><td>1</td><td><a href="http://dnd5e.wikidot.com/spell:absorb-elements" target="_blank">Absorb Elements</a></td><td>R</td><td>Self</td><td>1 round</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:shining-smite" target="_blank">Shining Smite</a></td><td>BA</td><td>Self</td><td>On melee hit</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:see-invisibility" target="_blank">See Invisibility</a></td><td>A</td><td>Self</td><td>1 hour</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:warding-bond" target="_blank">Warding Bond</a></td><td>A</td><td>Touch</td><td>1 hour</td></tr>
+<tr><td>2</td><td><a href="https://dnd5e.wikidot.com/spell:vortex-warp" target="_blank">Vortex Warp</a></td><td>A</td><td>90 ft.</td><td>Instantaneous</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:arcane-lock" target="_blank">Arcane Lock</a></td><td>A</td><td>Touch</td><td>Until dispelled</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:detect-thoughts" target="_blank">Detect Thoughts</a></td><td>A</td><td>Self</td><td>Concentration · 1 min</td></tr>
+<tr><td>2</td><td><a href="http://dnd2024.wikidot.com/spell:find-traps" target="_blank">Find Traps</a></td><td>A</td><td>120 ft.</td><td>Instantaneous</td></tr>
+<tr><td>2</td><td><a href="https://dnd2024.wikidot.com/spell:tortoise-shell" target="_blank">Tortoise Shell</a></td><td>A</td><td>Touch</td><td>Concentration · 1 min</td></tr>
+</tbody></table></div></section>
+<section id="stats"><div class="section-title">Ability scores & saves</div><div class="grid">
+<div class="card"><h3>Ability scores</h3><div class="row"><span>STR</span><strong>13 · +1</strong></div><div class="row"><span>DEX</span><strong>16 · +3</strong></div><div class="row"><span>CON</span><strong>12 · +1</strong></div><div class="row"><span>INT</span><strong class="mint">18 · +4</strong></div><div class="row"><span>WIS</span><strong>10 · +0</strong></div><div class="row"><span>CHA</span><strong>8 · −1</strong></div></div>
+<div class="card"><h3>Saving throws</h3><div class="row"><span>STR</span><strong>+1</strong></div><div class="row"><span>DEX</span><strong>+3</strong></div><div class="row"><span>CON</span><strong class="gold">+4</strong></div><div class="row"><span>INT</span><strong class="mint">+7</strong></div><div class="row"><span>WIS</span><strong>+0</strong></div><div class="row"><span>CHA</span><strong>−1</strong></div></div>
+</div></section>
+<section id="skills"><div class="section-title">Skills</div><div class="card"><div class="row"><span>Inspiration</span><strong class="gold">1</strong></div><p class="small">Guidance: “Licht der Erkenntnis” · BfS bonus noted on applicable checks</p><div class="skills">
+<div class="skill"><span>Acrobatics</span><b>+3</b></div><div class="skill"><span>Arcana</span><b>+4</b></div><div class="skill"><span>Athletics</span><b>−1</b></div><div class="skill"><span>Animal Handling</span><b>+0</b></div><div class="skill"><span>Deception</span><b>−1</b></div><div class="skill"><span>History</span><b>+4</b></div><div class="skill"><span>Insight</span><b>+0 <small>(+1d4 BfS)</small></b></div><div class="skill"><span>Intimidation</span><b>−1</b></div><div class="skill"><span>Investigation</span><b>+7 <small>(+1d4 BfS)</small></b></div><div class="skill"><span>Medicine</span><b>+0</b></div><div class="skill"><span>Nature</span><b>+4</b></div><div class="skill"><span>Perception</span><b>+0</b></div><div class="skill"><span>Performance</span><b>−1</b></div><div class="skill"><span>Persuasion</span><b>−1</b></div><div class="skill"><span>Sleight of Hand</span><b>+3</b></div><div class="skill"><span>Religion</span><b>+4</b></div><div class="skill"><span>Stealth</span><b>+3</b></div><div class="skill"><span>Survival</span><b>+0</b></div>
+</div></div></section>
+<section id="features"><div class="section-title">Class features & feats</div><div class="grid"><div class="card"><h3>Artificer / Battle Smith</h3><ul><li>Spellcasting</li><li>Tinker's Magic</li><li>Replicate Magic Item</li><li>Battle Ready</li><li>Steel Defender</li><li>Extra Attack</li><li>Magic Item Tinker</li></ul></div><div class="card"><h3>Infusions / magic item tinkering</h3><ul><li>Shield of Repulsion</li><li>Dazzling Weapon</li><li>Lantern of Revealing</li></ul><h3>Feat</h3><span class="badge">Maythal Touched</span></div></div></section>
+<section id="species"><div class="section-title">Species · Autognome (UA)</div><div class="card"><div class="grid"><div><div class="row"><span>Size</span><strong>Small</strong></div><div class="row"><span>Type</span><strong>Construct</strong></div><div class="row"><span>Movement</span><strong>30 ft.</strong></div><div class="row"><span>Armored Casing</span><strong>13 + DEX AC</strong></div></div><div><h3>Traits</h3><ul><li>Build for Success</li><li>Mechanical Nature: poison damage resistance, disease immunity, advantage on saves against paralysis or poisoning</li><li>Sentry's Rest</li><li>True Life</li></ul></div></div></div></section>
+<section id="gear"><div class="section-title">Equipment & inventory</div><div class="grid"><div class="card"><h3>Currency</h3><div class="stat gold">71 <small>GP</small></div><p class="small">0 silver · 0 copper</p></div><div class="card"><h3>Proficiencies</h3><p>Simple & Martial weapons · Light, Medium armor & Shields</p><p>Thieves’ Tools · Tinker’s Tools · Smith’s Tools</p><p>Common · Undercommon</p></div></div>
+<div class="card" style="margin-top:10px"><h3>Items</h3><div class="row"><span>Repulsion Shield +1</span><a href="https://dnd2024.wikidot.com/magic-item:repulsion-shield" target="_blank">Reference ↗</a></div><div class="row"><span>Dazzling Weapon +1</span><a href="https://dnd2024.wikidot.com/magic-item:dazzling-weapon" target="_blank">Reference ↗</a></div><div class="row"><span>Potion of Healing (common)</span><strong>2d4 + 2</strong></div><div class="row"><span>Backpack & basic kit</span><span class="small">Blanket, 10 candles, tinderbox, alms box, 2 incense blocks, censer, vestments, waterskin</span></div><div class="row"><span>Rations</span><strong>0 days</strong></div><div class="row"><span>Manacles</span><strong>5×</strong></div><div class="row"><span>Bullseye Lantern</span><strong>2×</strong></div><div class="row"><span>Oil (flask)</span><strong>10×</strong></div><div class="row"><span>Other</span><span class="small">Robes, Amulet der Sonnen-Bruderschaft, Holy Water, Hourglass</span></div><div class="row"><span>Hunting Trap</span><strong>0×</strong></div></div></section>
+<section id="notes"><div class="section-title">Notes</div><div class="card"><p class="small">Character quick-reference. Use the menu to jump between sections. HP trackers are local to this page session.</p></div></section>
+</main>
+<script>
+function change(id,delta){const el=document.getElementById(id);el.value=Math.max(0,Math.min(Number(el.max),Number(el.value)+delta));updateBars()}
+function updateBars(){[['hp',45,'hpbar'],['defhp',40,'defbar']].forEach(([id,max,out])=>{let v=Number(document.getElementById(id).value);document.getElementById(out).textContent=(max-v)+' damage taken · '+Math.round(v/max*100)+'% remaining'})}
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
+['hp','defhp'].forEach(id=>document.getElementById(id).addEventListener('input',updateBars));updateBars();
+</script>
+</body></html>
