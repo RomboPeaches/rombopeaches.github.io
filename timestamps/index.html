@@ -51,7 +51,7 @@ image viewer swiping / exit
 
       --text-text-area: #ffffff;
 
-      --grid-item-bg: #3b3b3b1a;
+      --grid-item-bg: #00000017;
 
       --shadow-glow: #155adbaa;
 
@@ -62,7 +62,7 @@ image viewer swiping / exit
       --ticket_color-05: #bb68ad;
       --ticket_color-06: #adb443;
       --ticket_color-07: #2e8a85;
-      --ticket_color-08: #963c26;
+      --ticket_color-08: #ee886e;
       --ticket_color-09: #789969;
       --ticket_color-10: #927bb8;
       --ticket_color-11: #765cb3;
@@ -108,7 +108,7 @@ image viewer swiping / exit
     }
 
     h1 {
-      text-align: center;
+      text-align: right;
     }
 
     .top-bar {
@@ -132,6 +132,7 @@ image viewer swiping / exit
       margin-bottom: 0px;
       color: rgba(var(--text), 0.8);
       font-size: 0.8Silorem;
+      width: 100%;
     }
 
     .view-select select {
@@ -145,26 +146,173 @@ image viewer swiping / exit
     }
 
     #viewMode {
+      display: none;
       color: var(--text);
       background: var(--color-bg-card);
       font-size: 1rem;
       height: 50px;
+      margin-top: 7px;
+    }
+
+    .view-icon-row {
+      display: grid;
+      grid-template-columns: repeat(3, 50px);
+      gap: 0.6rem;
+      width: 100%;
+      margin-top: 7px;
+    }
+
+    .view-icon-button {
+      width: 50px;
+      height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: var(--color-bg-card);
+      color: var(--text);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .view-icon-button svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .view-icon-button:hover,
+    .view-icon-button:focus-visible,
+    .view-icon-button.active {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: var(--grid-item-bg);
+      color: var(--text-text-area);
+      outline: none;
+    }
+
+    .search-section {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .search-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 50px;
+      margin-top: 0.5rem;
+    }
+
+    #searchInput {
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding-right: 4.6rem;
+    }
+
+    #searchInput::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    #searchInput:focus {
+      border-color: rgba(255, 255, 255, 0.12);
+      outline: none;
+      outline-offset: 0;
+      animation: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 0.9rem;
+      width: 18px;
+      height: 18px;
+      color: var(--text);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    #clearSearchButton {
+      position: absolute;
+      right: 2.55rem;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    #clearSearchButton:hover,
+    #clearSearchButton:focus-visible {
+      opacity: 1;
+      background: var(--grid-item-bg);
+      outline: none;
+    }
+
+    #clearSearchButton[hidden] {
+      display: none;
+    }
+
+    .clear-search-icon {
+      position: absolute;
+      right: 2.55rem;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      opacity: 0.65;
+    }
+
+    .clear-search-icon:hover,
+    .clear-search-icon:focus-visible {
+      opacity: 1;
+      background: var(--grid-item-bg);
+      outline: none;
+    }
+
+    .clear-search-icon[hidden] {
+      display: none;
+    }
+
+    .entry-section {
+      width: 100%;
+      margin-top: 0.5rem;
     }
 
     .input-row {
+      position: relative;
       display: flex;
-      gap: 1rem;
       align-items: center;
+      width: 100%;
       height: 50px;
+      margin-top: 0.5rem;
     }
 
     input,
     textarea {
       margin: 0.6rem 0;
       background: var(--grid-item-bg);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 0px solid rgba(255, 255, 255, 0.08);
       color: var(--text-text-area);
-      font-size: 16px;
+      font-size: 11px;
       caret-color: var(--text);
       outline: none;
       transition: outline 0.2s ease, border-color 0.2s ease;
@@ -173,7 +321,7 @@ image viewer swiping / exit
     textarea::placeholder {
       color: var(--text);
       opacity: 1;
-      font-size: 16px;
+      font-size: 11x;
     }
 
     input {
@@ -187,8 +335,57 @@ image viewer swiping / exit
 
     input::placeholder,
     textarea::placeholder {
-      font-size: 16px;
+      font-size: 11px;
+
       opacity: 0.7;
+    }
+
+    #nameInput {
+      --new-entry-color: var(--text);
+      width: 100%;
+      box-sizing: border-box;
+      padding-right: 2.8rem;
+      color: var(--new-entry-color);
+      caret-color: var(--new-entry-color);
+      border: 1px solid var(--new-entry-color);
+    }
+
+    #nameInput::placeholder {
+      color: var(--new-entry-color);
+      opacity: 0.8;
+    }
+
+    #nameInput:focus {
+      outline: 2px solid var(--new-entry-color);
+    }
+
+    .add-entry-icon {
+      position: absolute;
+      right: 0.9rem;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--new-entry-color, var(--text));
+      opacity: 0.85;
+      z-index: 1;
+    }
+
+    .add-entry-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .add-entry-icon:hover,
+    .add-entry-icon:focus-visible {
+      background: var(--grid-item-bg);
+      opacity: 1;
+      outline: none;
     }
 
     button {
@@ -223,7 +420,7 @@ image viewer swiping / exit
     }
 
     .contact-btn {
-      background: #e2c574;
+      background: #99854d;
       color: var(--text);
       height: 50px;
       width: 50px;
@@ -237,15 +434,16 @@ image viewer swiping / exit
     }
 
     .card {
+      padding: 0rem 0rem;
       background: var(--color-bg-card);
-      border-radius: 16px;
-      padding: 0 1rem 1rem 1rem;
+      border-radius: 10px;
       margin-bottom: 1rem;
       box-shadow: 0 10px 25px rgba(20, 1, 26, 0.3);
       position: relative;
       overflow: hidden;
       border-left: 20px solid transparent;
       border: solid var(--border) 1px;
+
     }
 
     .card.new-entry {
@@ -257,7 +455,10 @@ image viewer swiping / exit
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 0 0.25rem;
+      padding: 0.6rem 0.6rem 0.6rem 2rem;
+      background: rgba(0, 0, 0, 0.069);
+      margin-top: 0rem;
+      border-radius: 0 0 0px 0;
     }
 
     .card-header h2 {
@@ -293,6 +494,8 @@ image viewer swiping / exit
     .card-body {
       transition: max-height 0.25s ease, opacity 0.25s ease;
       overflow: hidden;
+      padding: 5px 5px;
+      margin: 0px 20px;
     }
 
     .card.collapsed .card-body {
@@ -304,13 +507,13 @@ image viewer swiping / exit
       display: grid;
       grid-template-columns: 1fr;
       gap: 0.6rem;
-      margin-top: 0.5rem;
+      margin-top: 1rem;
     }
 
     .grid-item {
       background: var(--grid-item-bg);
       border-radius: 12px;
-      padding: 0.6rem;
+      padding: 0.6rem 0.6rem;
       display: flex;
       flex-direction: row;
       align-items: flex-start;
@@ -361,7 +564,23 @@ image viewer swiping / exit
       gap: 10px;
       justify-content: center;
       align-items: center;
-      margin-top: 10px;
+      margin: 10px 0;
+    }
+
+    .bottom-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .bottom-actions .btn-inner,
+    .bottom-actions .btn-inner svg {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      align-items: center;
+      justify-content: center;
     }
 
     .grid button {
@@ -383,7 +602,7 @@ image viewer swiping / exit
 
     .timestamp-btn,
     .edit-btn {
-      background: var(--bg-body) !important;
+      background: rgba(0, 0, 0, 0.121) !important;
     }
 
     .timestamp-btn .btn-inner {
@@ -398,7 +617,7 @@ image viewer swiping / exit
       translate: 0 -1px;
       scale: 3;
       font-weight: 1;
-      color: var(--text);
+      color: var(--new-entry-color, var(--text));
     }
 
     .edit-btn {
@@ -415,20 +634,23 @@ image viewer swiping / exit
       align-items: center;
       justify-content: center;
       background-color: var(--color-bg-card);
-      border: solid #542150 1px;
+      border: solid var(--new-entry-color, var(--text)) 1px;
+      color: var(--new-entry-color, var(--text));
     }
 
     textarea {
       width: 100%;
       border-radius: 12px;
-      padding: 0.8rem;
+      margin: 10px 0px;
+      padding: 10px;
       box-sizing: border-box;
       resize: none;
       overflow: hidden;
-      font-size: 16px;
+      font-size: 11px;
       line-height: 1.8;
-      outline: 2px solid transparent;
+      /*outline: 2px solid transparent;*/
       min-height: 100px;
+      color: var(--color-text-primary);
     }
 
     textarea:focus {
@@ -600,8 +822,16 @@ image viewer swiping / exit
     }
 
     .divider {
-      margin: 1rem;
+      margin: 2rem;
       border-top: 2px solid var(--color-bg-card);
+    }
+
+    .bar-description {
+      margin: 0.25rem 0 0;
+      color: rgba(207, 203, 163, 0.65);
+      font-size: 0.75rem;
+      line-height: 1.2;
+      transform: translate(10px);
     }
   </style>
 </head>
@@ -617,21 +847,81 @@ image viewer swiping / exit
 
   <div class="top-bar">
     <h1 style="font-size: 30px; color: var(--text); filter: blur(1px);">
-      tick<span style="color: var(--btn-route)">X</span>todo<br>
+      tick<span style="color: var(--btn-route)">S</span><br>
     </h1> <!--⏱-->
     <div class="view-select">
-      <!-- <label for="viewMode">Ansicht</label-->
-      <select id="viewMode">
+      <p class="bar-description">Ansicht wählen</p>
+      <div class="view-icon-row">
+        <button id="viewToggleButton" class="view-icon-button active" type="button" title="Ticket Archiv anzeigen"
+          aria-label="Ticket Archiv anzeigen" aria-pressed="false">
+          <svg id="viewToggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 16 14"></polyline>
+          </svg>
+        </button>
+        <button id="exportTxtButton" class="view-icon-button" type="button"
+          title="Gefilterte Tickets als TXT exportieren" aria-label="Gefilterte Tickets als TXT exportieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+            <polyline points="14 3 14 9 20 9"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="16" y2="17"></line>
+          </svg>
+        </button>
+        <button id="exportJsonButton" class="view-icon-button" type="button"
+          title="Gefilterte Tickets als JSON exportieren" aria-label="Gefilterte Tickets als JSON exportieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v6a2 2 0 0 0 2 2h2"></path>
+            <path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v6a2 2 0 0 1-2 2h-2"></path>
+          </svg>
+        </button>
+      </div>
+
+      <select id="viewMode" aria-hidden="true" tabindex="-1">
         <option value="active">Ticket in Bearbeitung</option>
         <option value="archive">Ticket Archiv</option>
       </select>
+
+      <div class="entry-section">
+        <p class="bar-description">Neuen Eintrag erstellen</p>
+        <div class="input-row">
+          <input id="nameInput" placeholder="z.B. AEG 3.17 Defekter Beamer 1985W" autofocus />
+          <button id="addEntryButton" class="add-entry-icon" type="button" title="Eintrag hinzufügen"
+            aria-label="Eintrag hinzufügen" onclick="addEntry()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"
+              aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <p class="bar-description">Einträge suchen</p>
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="Einträge durchsuchen" autocomplete="off" />
+          <button id="clearSearchButton" class="clear-search-icon" type="button" title="Suche löschen"
+            aria-label="Suche löschen" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25"
+              stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="input-row">
-    <input id="nameInput" placeholder="AEG 3.17 Defekter Beamer" autofocus />
-    <button type="button" class="add-entry-btn" onclick="addEntry()"><span class="btn-inner">+</span></button>
-  </div>
 
   <div class="divider"></div>
 
@@ -654,7 +944,14 @@ image viewer swiping / exit
 
     const load = () => JSON.parse(localStorage.getItem("entries") || "[]");
     const save = d => localStorage.setItem("entries", JSON.stringify(d));
-    const now = () => new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'medium' });
+    const now = () => new Date().toLocaleString('de-DE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
 
     const loadNextColor = () => localStorage.getItem("nextColor");
     const saveNextColor = color => localStorage.setItem("nextColor", color);
@@ -892,31 +1189,41 @@ image viewer swiping / exit
     }
 
     function randColor() {
-      const color = colors[colorIndex % colors.length];
-      colorIndex++;
-      return color;
+      return colors[Math.floor(Math.random() * colors.length)];
     }
 
     function getNextColor() {
       const used = getUsedEntryColors();
-      for (let i = 0; i < colors.length; i++) {
-        const color = colors[(colorIndex + i) % colors.length];
-        if (!used.has(color)) {
-          colorIndex = (colorIndex + i + 1) % colors.length;
-          return color;
-        }
+      const available = colors.filter(color => !used.has(color));
+      if (available.length) {
+        return available[Math.floor(Math.random() * available.length)];
       }
       return randColor();
     }
 
     let nextColor = loadNextColor();
     let viewMode = localStorage.getItem("viewMode") || "active";
+    let searchQuery = "";
+
     if (!nextColor || getUsedEntryColors().has(nextColor)) {
       nextColor = getNextColor();
       saveNextColor(nextColor);
     }
 
     const nameInput = document.getElementById('nameInput');
+    const addEntryButton = document.getElementById('addEntryButton');
+
+    function applyNewEntryColor(color) {
+      nameInput.style.setProperty('--new-entry-color', color);
+      nameInput.style.borderColor = color;
+      nameInput.style.caretColor = color;
+      nameInput.style.color = color;
+      addEntryButton.style.setProperty('--new-entry-color', color);
+      addEntryButton.style.color = color;
+    }
+
+    applyNewEntryColor(nextColor);
+
     nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -935,10 +1242,34 @@ image viewer swiping / exit
     });
 
     const viewModeSelect = document.getElementById('viewMode');
+    const viewToggleButton = document.getElementById('viewToggleButton');
+
+    function updateViewToggle() {
+      const isArchive = viewMode === 'archive';
+      viewModeSelect.value = viewMode;
+      viewToggleButton.classList.toggle('active', isArchive);
+      viewToggleButton.setAttribute('aria-pressed', String(isArchive));
+      viewToggleButton.title = isArchive ? 'Tickets in Bearbeitung anzeigen' : 'Ticket Archiv anzeigen';
+      viewToggleButton.setAttribute('aria-label', viewToggleButton.title);
+      viewToggleButton.innerHTML = isArchive
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>';
+    }
+
     viewModeSelect.value = viewMode;
+    updateViewToggle();
+
+    viewToggleButton.addEventListener('click', () => {
+      viewMode = viewMode === 'archive' ? 'active' : 'archive';
+      localStorage.setItem('viewMode', viewMode);
+      updateViewToggle();
+      render();
+    });
+
     viewModeSelect.addEventListener('change', (e) => {
       viewMode = e.target.value;
       localStorage.setItem('viewMode', viewMode);
+      updateViewToggle();
       render();
     });
 
@@ -1034,11 +1365,12 @@ image viewer swiping / exit
 
       fields.forEach(f => entry.times[f] = null);
       data.push(entry);
+      save(data);
 
       lastCreated = data.length - 1;
       nextColor = getNextColor();
       saveNextColor(nextColor);
-      save(data);
+      applyNewEntryColor(nextColor);
       nameInput.value = "";
       render();
     }
@@ -1092,6 +1424,106 @@ image viewer swiping / exit
       }
     }
 
+    function normalizeSearchText(value) {
+      return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function entryMatchesSearch(entry) {
+      if (!searchQuery) return true;
+
+      const timestampText = entry.times
+        ? Object.entries(entry.times).flatMap(([label, value]) => [label, value]).join(" ")
+        : "";
+
+      const searchable = normalizeSearchText([
+        entry.name,
+        entry.phone,
+        entry.location,
+        entry.notes,
+        timestampText,
+      ].filter(Boolean).join(" "));
+
+      return normalizeSearchText(searchQuery)
+        .split(/\s+/)
+        .every(term => searchable.includes(term));
+    }
+
+    function getFilteredEntries() {
+      return load().filter(entry => {
+        const belongsToView = viewMode === 'archive' ? Boolean(entry.archived) : !entry.archived;
+        return belongsToView && entryMatchesSearch(entry);
+      });
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportFilename(extension) {
+      const date = new Date().toISOString().slice(0, 10);
+      return `tickets-${viewMode}-${date}.${extension}`;
+    }
+
+    function exportFilteredTxt() {
+      const entries = getFilteredEntries();
+      const lines = [
+        `Tickets: ${viewMode === 'archive' ? 'Archiv' : 'In Bearbeitung'}`,
+        `Filter: ${searchQuery || '(keiner)'}`,
+        `Anzahl: ${entries.length}`,
+        ''
+      ];
+
+      entries.forEach((entry, index) => {
+        lines.push(`Ticket ${index + 1}`);
+        lines.push(`Name: ${entry.name || ''}`);
+        lines.push(`Status: ${entry.archived ? 'Archiviert' : 'In Bearbeitung'}`);
+        if (entry.phone) lines.push(`Telefon: ${entry.phone}`);
+        if (entry.location) lines.push(`Ort: ${entry.location}`);
+
+        lines.push('Timestamps:');
+        fields.forEach(field => {
+          lines.push(`  ${field}: ${entry.times?.[field] || '-'}`);
+        });
+
+        lines.push(`Notes: ${entry.notes || '-'}`);
+        lines.push('');
+      });
+
+      downloadFile(exportFilename('txt'), lines.join('\n'), 'text/plain;charset=utf-8');
+    }
+
+    function exportFilteredJson() {
+      const entries = getFilteredEntries().map(entry => ({
+        ...entry,
+        active: !entry.archived
+      }));
+
+      downloadFile(exportFilename('json'), JSON.stringify(entries, null, 2), 'application/json;charset=utf-8');
+    }
+
+    function updateSearchVisibility() {
+      if (!searchQuery) return;
+
+      const data = load();
+      document.querySelectorAll('.card[data-entry-index]').forEach(card => {
+        const index = Number(card.dataset.entryIndex);
+        const entry = data[index];
+        card.hidden = !entryMatchesSearch(entry);
+      });
+    }
+
     function render() {
 
       const previousScroll = window.scrollY;
@@ -1110,6 +1542,7 @@ image viewer swiping / exit
 
       data.forEach((entry, i) => {
         if (viewMode === 'archive' ? !entry.archived : entry.archived) return;
+        if (!entryMatchesSearch(entry)) return;
 
         if (!entry.color) {
           entry.color = getNextColor();
@@ -1122,6 +1555,8 @@ image viewer swiping / exit
 
         const card = document.createElement("div");
         card.className = "card";
+        card.dataset.entryIndex = i;
+
         if (entry.collapsed) card.classList.add('collapsed');
         if (lastCreated === i) {
           card.classList.add('new-entry');
@@ -1227,7 +1662,7 @@ image viewer swiping / exit
         });
 
         notesInput.addEventListener("blur", () => {
-          notesInput.style.outline = '2px solid transparent';
+          notesInput.style.outline = '0px solid transparent';
         });
 
         notesInput.addEventListener("input", (e) => {
@@ -1235,6 +1670,7 @@ image viewer swiping / exit
           const d = load();
           d[i].notes = e.target.value;
           save(d);
+          updateSearchVisibility();
         });
 
         setTimeout(() => autoResize(notesInput), 0);
@@ -1243,46 +1679,58 @@ image viewer swiping / exit
         const archive = document.createElement("button");
         archive.type = 'button';
         archive.className = "archive-btn";
+        archive.title = entry.archived ? "Eintrag wiederherstellen" : "Eintrag archivieren";
+        archive.setAttribute("aria-label", archive.title);
         archive.onclick = () => archiveEntry(i);
         const archiveInner = document.createElement("span");
         archiveInner.className = "btn-inner";
-        archiveInner.textContent = entry.archived ? "➦" : "🖿";
+        archiveInner.innerHTML = entry.archived
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M4 9h10a6 6 0 0 1 6 6v3"></path></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5" rx="1"></rect><line x1="10" y1="12" x2="14" y2="12"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>';
         archive.appendChild(archiveInner);
 
         const location = document.createElement("button");
         location.type = 'button';
         location.className = "location-btn";
+        location.title = "Route anzeigen";
+        location.setAttribute("aria-label", "Route anzeigen");
         location.onclick = () => findCustomer(entry);
         const locationInner = document.createElement("span");
         locationInner.className = "btn-inner";
-        locationInner.textContent = "🚘";
+        locationInner.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>';
         location.appendChild(locationInner);
 
         const contact = document.createElement("button");
         contact.type = 'button';
         contact.className = "contact-btn";
+        contact.title = "Anrufen";
+        contact.setAttribute("aria-label", "Anrufen");
         contact.onclick = () => callCustomer(entry);
         const contactInner = document.createElement("span");
         contactInner.className = "btn-inner";
-        contactInner.textContent = "📞";
+        contactInner.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8 9.75a16 16 0 0 0 6 6l1.29-1.29a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92z"></path></svg>';
         contact.appendChild(contactInner);
 
         const del = document.createElement("button");
         del.type = 'button';
         del.className = "delete-btn";
+        del.title = "Eintrag löschen";
+        del.setAttribute("aria-label", "Eintrag löschen");
         del.onclick = () => deleteEntry(i);
         const delInner = document.createElement("span");
         delInner.className = "btn-inner";
-        delInner.textContent = "🗑";
+        delInner.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
         del.appendChild(delInner);
 
         const back = document.createElement("button");
         back.type = 'button';
         back.className = "back-btn";
+        back.title = "Nach Hause navigieren";
+        back.setAttribute("aria-label", "Nach Hause navigieren");
         back.onclick = () => findHome(i);
         const backInner = document.createElement("span");
-        backInner.className = "back-inner";
-        backInner.textContent = "🏠";
+        backInner.className = "btn-inner";
+        backInner.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path><polyline points="9 20 9 14 15 14 15 20"></polyline></svg>';
         back.appendChild(backInner);
 
         const bottomActions = document.createElement("div");
@@ -1328,6 +1776,26 @@ image viewer swiping / exit
         homeBtn.classList.remove('visible');
       }
     });
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchButton = document.getElementById('clearSearchButton');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      clearSearchButton.hidden = e.target.value.length === 0;
+      render();
+    });
+
+    clearSearchButton.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchButton.hidden = true;
+      render();
+      searchInput.focus();
+    });
+
+    document.getElementById('exportTxtButton').addEventListener('click', exportFilteredTxt);
+    document.getElementById('exportJsonButton').addEventListener('click', exportFilteredJson);
 
     render();
 
