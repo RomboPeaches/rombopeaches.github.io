@@ -55,20 +55,13 @@ image viewer swiping / exit
 
       --shadow-glow: #155adbaa;
 
-      --ticket_color-01: #a16451;
-      --ticket_color-02: #22924d;
-      --ticket_color-03: #547eb4;
-      --ticket_color-04: #ddad2a;
-      --ticket_color-05: #bb68ad;
-      --ticket_color-06: #adb443;
-      --ticket_color-07: #2e8a85;
-      --ticket_color-08: #ee886e;
-      --ticket_color-09: #789969;
-      --ticket_color-10: #927bb8;
-      --ticket_color-11: #765cb3;
-      --ticket_color-12: #636363;
-
-
+      --ticket_color-01: #768edb;
+      --ticket_color-02: #da9963;
+      --ticket_color-03: #db6d9f;
+      --ticket_color-04: #70d363;
+      --ticket_color-05: #a667e0;
+      --ticket_color-06: #61d9dd;
+      --ticket_color-07: #c9b858;
 
       --bg-body: #302d27;
       --bg-card: rgb(68, 63, 54);
@@ -455,7 +448,7 @@ image viewer swiping / exit
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 0.6rem 0.6rem 0.6rem 2rem;
+      padding: 0.6rem 0.6rem 0.6rem 0.6rem;
       background: rgba(0, 0, 0, 0.069);
       margin-top: 0rem;
       border-radius: 0 0 0px 0;
@@ -850,7 +843,7 @@ image viewer swiping / exit
       tick<span style="color: var(--btn-route)">S</span><br>
     </h1> <!--⏱-->
     <div class="view-select">
-      <p class="bar-description">Ansicht wählen</p>
+      <!--p class="bar-description">Ansicht wählen</p-->
       <div class="view-icon-row">
         <button id="viewToggleButton" class="view-icon-button active" type="button" title="Ticket Archiv anzeigen"
           aria-label="Ticket Archiv anzeigen" aria-pressed="false">
@@ -901,7 +894,7 @@ image viewer swiping / exit
       </div>
 
       <div class="search-section">
-        <p class="bar-description">Einträge suchen</p>
+        <p class="bar-description">Einträge filtern</p>
         <div class="search-row">
           <input id="searchInput" type="search" placeholder="Einträge durchsuchen" autocomplete="off" />
           <button id="clearSearchButton" class="clear-search-icon" type="button" title="Suche löschen"
@@ -1168,11 +1161,6 @@ image viewer swiping / exit
       '--ticket_color-05',
       '--ticket_color-06',
       '--ticket_color-07',
-      '--ticket_color-08',
-      '--ticket_color-09',
-      '--ticket_color-10',
-      '--ticket_color-11',
-      '--ticket_color-12',
     ];
 
     /*const colorVars = [
