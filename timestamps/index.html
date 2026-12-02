@@ -1,16 +1,12 @@
-<!-- ...existing code... -->
-
 <!-- TODOS:
-
-add a findHome btn for quick access
-
-nice icons instead of ugly unicode different on device ios etc
-
-add multiple images indexDB?!
-+
-image viewer swiping / exit
-
-
+ 
+  copy filtered to clipboard btn top
+  make ticket header text editable
+  imporve gui layout (floaty)
+  regular customer view (hausmeister sekrateriat, adresse etc )
+  vermeiden google maps, wenn nicht benutzt
+  anpassung tel btn show array hm sekre ...
+  statistics: ???
 
 -->
 
@@ -20,7 +16,7 @@ image viewer swiping / exit
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tickXtodo</title>
+  <title>tickS</title>
 
   <link rel="manifest" href="/timestamps/manifest.json">
   <link rel="icon" href="/timestamps/icons/icon-192.png">
@@ -83,6 +79,7 @@ image viewer swiping / exit
       padding: 1rem;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
         Roboto, Helvetica, Arial, sans-serif;
+      /*font-family: "Space Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;*/
     }
 
     .brr {
@@ -124,7 +121,7 @@ image viewer swiping / exit
       height: fit-content;
       margin-bottom: 0px;
       color: rgba(var(--text), 0.8);
-      font-size: 0.8Silorem;
+      font-size: 0.8rem;
       width: 100%;
     }
 
@@ -287,7 +284,8 @@ image viewer swiping / exit
 
     .entry-section {
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
     }
 
     .input-row {
@@ -341,6 +339,7 @@ image viewer swiping / exit
       color: var(--new-entry-color);
       caret-color: var(--new-entry-color);
       border: 1px solid var(--new-entry-color);
+      margin-bottom: 9px;
     }
 
     #nameInput::placeholder {
@@ -383,7 +382,7 @@ image viewer swiping / exit
 
     button {
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 0.5rem 0.7rem;
       cursor: pointer;
       /*background: linear-gradient(135deg, var(--color-accent-primary), var(--color-accent-secondary));*/
@@ -429,7 +428,7 @@ image viewer swiping / exit
     .card {
       padding: 0rem 0rem;
       background: var(--color-bg-card);
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 1rem;
       box-shadow: 0 10px 25px rgba(20, 1, 26, 0.3);
       position: relative;
@@ -448,10 +447,10 @@ image viewer swiping / exit
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 0.6rem 0.6rem 0.6rem 0.6rem;
+      padding: 0.6rem 0.6rem 0.6rem 1rem;
       background: rgba(0, 0, 0, 0.069);
       margin-top: 0rem;
-      border-radius: 0 0 0px 0;
+      border-radius: 0;
     }
 
     .card-header h2 {
@@ -465,7 +464,7 @@ image viewer swiping / exit
       /*border: 1px solid rgba(255,255,255,0.12);*/
       background: rgba(255, 255, 255, 0.05);
       color: #ffffff3a;
-      border-radius: 999px;
+      border-radius: 50%;
       width: 36px;
       min-width: 36px;
       height: 36px;
@@ -621,7 +620,7 @@ image viewer swiping / exit
       display: flex;
       width: 50px;
       height: 100%;
-      border-radius: 10px;
+      border-radius: 12px;
       align-items: center;
       justify-content: center;
       background-color: var(--color-bg-card);
@@ -711,11 +710,11 @@ image viewer swiping / exit
       position: fixed;
       bottom: 20px;
       right: 20px;
-      width: 50px;
-      height: 50px;
-      border-radius: 30px;
-      background: rgb(190, 112, 21);
-      color: rgba(255, 255, 255, 0.356);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: none;
+      color: rgba(var(--text), 0.5);
       font-size: 32px;
       cursor: pointer;
       border: none;
@@ -762,7 +761,7 @@ image viewer swiping / exit
     .dialog-box {
       background: #222;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
+      border-radius: 12px;
       padding: 1.25rem;
       margin: 2rem;
       width: min(420px, calc(100% - 2rem));
@@ -837,9 +836,10 @@ image viewer swiping / exit
 
 
   <div class="top-bar">
-    <h1 style="font-size: 30px; color: var(--text); filter: blur(1px);">
+    <!--h1 style="font-size: 30px; color: var(--text); filter: blur(1px);">
       tick<span style="color: var(--btn-route)">S</span><br>
-    </h1> <!--⏱-->
+    </h1-->
+    <!--⏱-->
     <div class="view-select">
       <!--p class="bar-description">Ansicht wählen</p-->
       <div class="view-icon-row">
@@ -1793,7 +1793,12 @@ image viewer swiping / exit
   </script>
 
   <button id="home-btn" onclick="scrollToTop()">
-    <div id=icon-scaler>▲</div>
+    <svg id="upArrowIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true">
+      <!--circle cx="12" cy="12" r="9"></circle-->
+      <polyline points="2 12 12 0 22 12"></polyline>
+      <line x1="12" y1="0" x2="12" y2="22"></line>
+    </svg>
   </button>
 
 </body>
