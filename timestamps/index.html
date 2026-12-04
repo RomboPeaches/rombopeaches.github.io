@@ -1,10 +1,10 @@
 <!-- TODOS:
- 
+
   copy filtered to clipboard btn top
   make ticket header text editable
   imporve gui layout (floaty)
-  regular customer view (hausmeister sekrateriat, adresse etc )
-  vermeiden google maps, wenn nicht benutzt
+  regular customer/home view (tel hausmeister sekretäriat, adresse etc )
+  vermeiden google maps?
   anpassung tel btn show array hm sekre ...
   statistics: ???
 
@@ -146,7 +146,7 @@
 
     .view-icon-row {
       display: grid;
-      grid-template-columns: repeat(3, 50px);
+      grid-template-columns: repeat(4, 50px);
       gap: 0.6rem;
       width: 100%;
       margin-top: 7px;
@@ -428,6 +428,7 @@
     .card {
       padding: 0rem 0rem;
       background: var(--color-bg-card);
+      background: rgba(223, 207, 207, 0.089);
       border-radius: 12px;
       margin-bottom: 1rem;
       box-shadow: 0 10px 25px rgba(20, 1, 26, 0.3);
@@ -869,6 +870,15 @@
             <path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v6a2 2 0 0 1-2 2h-2"></path>
           </svg>
         </button>
+        <button id="copyToClipboardButton" class="view-icon-button" type="button"
+          title="Gefilterte Tickets in die Zwischenablage kopieren"
+          aria-label="Gefilterte Tickets in die Zwischenablage kopieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
       </div>
 
       <select id="viewMode" aria-hidden="true" tabindex="-1">
@@ -1115,21 +1125,21 @@
     function findCustomer(entry) {
       if (!entry?.location) return;
 
-      const encoded = encodeURIComponent(entry.location);
+      const destination = encodeURIComponent(entry.location);
       const ua = navigator.userAgent || "";
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
       let url;
 
       if (isIOS) {
-        // Start = aktueller Standort automatisch
-        url = `https://maps.apple.com/?daddr=${encoded}&dirflg=d`;
+        // iOS: Apple Karten
+        url = `https://maps.apple.com/?daddr=${destination}&dirflg=d`;
       } else {
-        // Start = aktueller Standort automatisch
-        url = `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=driving`;
+        // Android: Auswahl der installierten Karten-App
+        url = `geo:0,0?q=${destination}`;
       }
 
-      window.open(url, "_self");
+      window.location.href = url;
     }
 
     function findHome() {
@@ -1498,6 +1508,39 @@
       downloadFile(exportFilename('json'), JSON.stringify(entries, null, 2), 'application/json;charset=utf-8');
     }
 
+    function copyFilteredToClipboard() {
+      const entries = getFilteredEntries();
+      const lines = [
+        `Tickets: ${viewMode === 'archive' ? 'Archiv' : 'In Bearbeitung'}`,
+        `Filter: ${searchQuery || '(keiner)'}`,
+        `Anzahl: ${entries.length}`,
+        ''
+      ];
+
+      entries.forEach((entry, index) => {
+        lines.push(`Ticket ${index + 1}`);
+        lines.push(`Name: ${entry.name || ''}`);
+        lines.push(`Status: ${entry.archived ? 'Archiviert' : 'In Bearbeitung'}`);
+        if (entry.phone) lines.push(`Telefon: ${entry.phone}`);
+        if (entry.location) lines.push(`Ort: ${entry.location}`);
+
+        lines.push('Timestamps:');
+        fields.forEach(field => {
+          lines.push(`  ${field}: ${entry.times?.[field] || '-'}`);
+        });
+
+        lines.push(`Notes: ${entry.notes || '-'}`);
+        lines.push('');
+      });
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        /*alert('Gefilterte Tickets in die Zwischenablage kopiert!');*/
+      }).catch(err => {
+        console.error('Fehler beim Kopieren in die Zwischenablage:', err);
+      });
+
+    }
+
     function updateSearchVisibility() {
       if (!searchQuery) return;
 
@@ -1783,6 +1826,7 @@
 
     document.getElementById('exportTxtButton').addEventListener('click', exportFilteredTxt);
     document.getElementById('exportJsonButton').addEventListener('click', exportFilteredJson);
+    document.getElementById('copyToClipboardButton').addEventListener('click', copyFilteredToClipboard);
 
     render();
 
