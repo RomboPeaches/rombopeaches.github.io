@@ -371,22 +371,37 @@
         const now = performance.now();
         if (now - lastScanAt > 140) {
           lastScanAt = now;
-          try {
-            if (detector) {
+          // Prefer the native detector where it works, but never let a broken
+          // implementation prevent the jsQR fallback from scanning frames.
+          let nativeResult = null;
+          if (detector) {
+            try {
               const codes = await detector.detect(video);
-              if (codes.length && codes[0].rawValue) { handleDetected(codes[0].rawValue); return; }
-            } else if (window.jsQR) {
-              const w = Math.min(video.videoWidth, 720), h = Math.round(video.videoHeight * (w / video.videoWidth));
+              nativeResult = codes.find(code => code.rawValue)?.rawValue || null;
+            } catch (error) {
+              console.warn("Native BarcodeDetector failed; switching to jsQR.", error);
+              detector = null;
+            }
+          }
+          if (nativeResult) { handleDetected(nativeResult); return; }
+
+          // jsQR also runs when the native API exists but returns no result.
+          if (window.jsQR) {
+            try {
+              const w = Math.min(video.videoWidth, 720);
+              const h = Math.round(video.videoHeight * (w / video.videoWidth));
               canvas.width = w; canvas.height = h;
               ctx.drawImage(video, 0, 0, w, h);
               const image = ctx.getImageData(0, 0, w, h);
               const code = jsQR(image.data, w, h, { inversionAttempts: "dontInvert" });
               if (code?.data) { handleDetected(code.data); return; }
-            } else {
-              $("placeholderTitle").textContent = "Scanner library unavailable";
-              $("placeholderSub").textContent = "Check your internet connection, then reload the page.";
+            } catch (error) {
+              console.warn("jsQR frame scan failed.", error);
             }
-          } catch {}
+          } else if (!detector) {
+            $("placeholderTitle").textContent = "Scanner library unavailable";
+            $("placeholderSub").textContent = "The QR decoder did not load. Check your connection and reload.";
+          }
         }
         if (scanning) rafId = requestAnimationFrame(scanLoop);
       }
