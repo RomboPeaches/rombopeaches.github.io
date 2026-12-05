@@ -1,6 +1,5 @@
 <!-- TODOS:
 
-  copy filtered to clipboard btn top
   make ticket header text editable
   imporve gui layout (floaty)
   regular customer/home view (tel hausmeister sekretäriat, adresse etc )
@@ -182,7 +181,7 @@
 
     .search-section {
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 1rem;
     }
 
     .search-row {
@@ -285,7 +284,7 @@
     .entry-section {
       width: 100%;
       margin-top: 1rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0rem;
     }
 
     .input-row {
@@ -294,7 +293,7 @@
       align-items: center;
       width: 100%;
       height: 50px;
-      margin-top: 0.5rem;
+      margin-top: 0%;
     }
 
     input,
@@ -319,7 +318,6 @@
       flex: 1;
       padding: 0 0.8rem;
       border-radius: 12px;
-      outline: 2px solid transparent;
       background: var(--bg-input);
       min-height: 50px;
     }
@@ -335,11 +333,9 @@
       --new-entry-color: var(--text);
       width: 100%;
       box-sizing: border-box;
-      padding-right: 2.8rem;
       color: var(--new-entry-color);
       caret-color: var(--new-entry-color);
       border: 1px solid var(--new-entry-color);
-      margin-bottom: 9px;
     }
 
     #nameInput::placeholder {
@@ -375,7 +371,7 @@
 
     .add-entry-icon:hover,
     .add-entry-icon:focus-visible {
-      background: var(--grid-item-bg);
+      /*background: var(--grid-item-bg);*/
       opacity: 1;
       outline: none;
     }
@@ -813,7 +809,7 @@
     }
 
     .divider {
-      margin: 2rem;
+      margin: 1rem;
       border-top: 2px solid var(--color-bg-card);
     }
 
@@ -830,16 +826,16 @@
 <body>
 
   <!--div class="brr">
-    <h1 style="font-size: 300px; color: var(--text); filter: blur(1px);">
-      t<span style="color: var(--btn-route)">X</span>t<br>
-    </h1>
+  <h1 style="font-size: 300px; color: var(--text); filter: blur(1px);">
+    t<span style="color: var(--btn-route)">X</span>t<br>
+  </h1>
   </div-->
 
 
   <div class="top-bar">
     <!--h1 style="font-size: 30px; color: var(--text); filter: blur(1px);">
       tick<span style="color: var(--btn-route)">S</span><br>
-    </h1-->
+      </h1-->
     <!--⏱-->
     <div class="view-select">
       <!--p class="bar-description">Ansicht wählen</p-->
@@ -850,6 +846,15 @@
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
             <polyline points="12 7 12 12 16 14"></polyline>
+          </svg>
+        </button>
+        <button id="copyToClipboardButton" class="view-icon-button" type="button"
+          title="Gefilterte Tickets in die Zwischenablage kopieren"
+          aria-label="Gefilterte Tickets in die Zwischenablage kopieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
           </svg>
         </button>
         <button id="exportTxtButton" class="view-icon-button" type="button"
@@ -870,56 +875,51 @@
             <path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v6a2 2 0 0 1-2 2h-2"></path>
           </svg>
         </button>
-        <button id="copyToClipboardButton" class="view-icon-button" type="button"
-          title="Gefilterte Tickets in die Zwischenablage kopieren"
-          aria-label="Gefilterte Tickets in die Zwischenablage kopieren">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <rect x="8" y="8" width="13" height="13" rx="2" />
-            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-          </svg>
-        </button>
       </div>
+
 
       <select id="viewMode" aria-hidden="true" tabindex="-1">
         <option value="active">Ticket in Bearbeitung</option>
         <option value="archive">Ticket Archiv</option>
       </select>
 
-      <div class="entry-section">
-        <p class="bar-description">Neuen Eintrag erstellen</p>
-        <div class="input-row">
-          <input id="nameInput" placeholder="z.B. AEG 3.17 Defekter Beamer 1985W" autofocus />
-          <button id="addEntryButton" class="add-entry-icon" type="button" title="Eintrag hinzufügen"
-            aria-label="Eintrag hinzufügen" onclick="addEntry()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"
-              aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
+    </div>
 
-      <div class="search-section">
-        <p class="bar-description">Einträge filtern</p>
-        <div class="search-row">
-          <input id="searchInput" type="search" placeholder="Einträge durchsuchen" autocomplete="off" />
-          <button id="clearSearchButton" class="clear-search-icon" type="button" title="Suche löschen"
-            aria-label="Suche löschen" hidden>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25"
-              stroke-linecap="round" aria-hidden="true">
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-            </svg>
-          </button>
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-          </svg>
-        </div>
-      </div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="entry-section">
+    <!--p class="bar-description">Neuen Eintrag erstellen</p-->
+    <div class="input-row">
+      <input id="nameInput" placeholder="z.B. AEG 3.17 Defekter Beamer 1985W" autofocus />
+      <button id="addEntryButton" class="add-entry-icon" type="button" title="Eintrag hinzufügen"
+        aria-label="Eintrag hinzufügen" onclick="addEntry()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"
+          aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-section">
+    <!--p class="bar-description">Einträge filtern</p-->
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="Einträge durchsuchen" autocomplete="off" />
+      <button id="clearSearchButton" class="clear-search-icon" type="button" title="Suche löschen"
+        aria-label="Suche löschen" hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.25"
+          stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+      </svg>
     </div>
   </div>
 
@@ -1230,11 +1230,13 @@
     });
 
     nameInput.addEventListener('focus', () => {
-      nameInput.style.outline = `2px solid ${nextColor}`;
+      nameInput.style.outline = `0px solid ${nextColor}`;
+      /*nameInput.style.outline = `2px solid ${nextColor}`;*/
     });
 
     nameInput.addEventListener('blur', () => {
-      nameInput.style.outline = '2px solid transparent';
+      /*nameInput.style.outline = '2px solid transparent'; causing flashing on blur */
+      nameInput.style.outline = '0px solid transparent';
     });
 
     const viewModeSelect = document.getElementById('viewMode');
