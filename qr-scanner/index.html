@@ -49,6 +49,8 @@
     .camera-frame { position:relative; aspect-ratio:1 / 1.03; max-height:430px; overflow:hidden; border-radius:15px; background:#101012; display:grid; place-items:center; }
     #video { position:absolute; width:100%; height:100%; object-fit:cover; display:none; }
     #scanCanvas { display:none; }
+    #detectionCanvas { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+    .decoder-status { margin-top:10px; color:var(--muted); font-size:10px; letter-spacing:.1em; text-transform:uppercase; min-height:14px; }
     .camera-placeholder { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:15px; padding:26px; }
     .scan-symbol { width:76px; height:76px; color:var(--accent); display:grid; place-items:center; border:1px solid #55515f; border-radius:22px; background:#c5b8f20b; }
     .scan-symbol svg { width:36px; height:36px; stroke-width:1.25; }
@@ -145,6 +147,7 @@
         <div class="camera-frame" id="cameraFrame">
           <video id="video" playsinline muted></video>
           <canvas id="scanCanvas"></canvas>
+          <canvas id="detectionCanvas" aria-hidden="true"></canvas>
           <div class="camera-placeholder" id="placeholder">
             <div class="scan-symbol">
               <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM14 8h2v2h-2zM14 14h2v2h-2zM8 14h3v3H8z"/></svg>
@@ -166,10 +169,9 @@
           </button>
           <input type="file" id="fileInput" accept="image/*" hidden>
         </div>
-        <div id="decoderStatus" style="padding:10px 3px 1px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase">
-          DECODER · WAITING FOR CAMERA
-        </div>
       </div>
+
+      <div class="decoder-status" id="decoderStatus" role="status" aria-live="polite">DECODER · READY WHEN YOU ARE</div>
 
       <div class="section-head">
         <div class="section-title">Recent scans</div>
@@ -242,52 +244,54 @@
     </div>
   </div>
 
-  
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
       const views = ["scannerView", "resultView", "settingsView"];
       const video = $("video"), canvas = $("scanCanvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
-      let stream = null, scanning = false, rafId = null, currentUrl = "", deferredInstall = null, lastScanAt = 0, playerTimer = null, scanBusy = false, jsqrLoadPromise = null;
+      let stream = null, scanning = false, rafId = null, currentUrl = "", deferredInstall = null, lastScanAt = 0, playerTimer = null;
+      let scanBusy = false, jsQRPromise = null, lastCode = "", lastCodeAt = 0;
+      const detectionCanvas = $("detectionCanvas");
+      const detectionCtx = detectionCanvas.getContext("2d");
 
       const DEFAULTS = { accent: "#c5b8f2", accent2: "#b8dccc" };
       const getStore = (key, fallback) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
       const setStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+      function setDecoderStatus(message) {
+        $("decoderStatus").textContent = "DECODER · " + message;
+      }
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = () => window.jsQR ? resolve(window.jsQR) : reject(new Error("Library loaded without jsQR"));
+          script.onerror = () => reject(new Error("Could not load " + src));
+          document.head.appendChild(script);
+          setTimeout(() => reject(new Error("Decoder load timed out")), 15000);
+        });
+      }
+      function ensureJsQR() {
+        if (window.jsQR) return Promise.resolve(window.jsQR);
+        if (!jsQRPromise) {
+          jsQRPromise = loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js")
+            .catch(() => loadScript("https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"))
+            .then(lib => { setDecoderStatus("JSQR LOADED"); return lib; })
+            .catch(err => {
+              jsQRPromise = null;
+              setDecoderStatus("LIBRARY LOAD FAILED — CHECK INTERNET");
+              throw err;
+            });
+        }
+        return jsQRPromise;
+      }
 
       function toast(message) {
         $("toast").textContent = message;
         $("toast").classList.add("show");
         clearTimeout(toast.timer);
         toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2100);
-      }
-      function setDecoderStatus(message, state = "normal") {
-        const el = $("decoderStatus");
-        if (!el) return;
-        el.textContent = "DECODER · " + message;
-        el.style.color = state === "good" ? "var(--accent-2)" : state === "bad" ? "var(--danger)" : "var(--muted)";
-      }
-      function ensureJsQR() {
-        if (typeof window.jsQR === "function") return Promise.resolve(true);
-        if (jsqrLoadPromise) return jsqrLoadPromise;
-        jsqrLoadPromise = new Promise(resolve => {
-          const sources = [
-            "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
-            "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"
-          ];
-          let index = 0;
-          const tryNext = () => {
-            if (typeof window.jsQR === "function") { resolve(true); return; }
-            if (index >= sources.length) { resolve(false); return; }
-            const script = document.createElement("script");
-            script.src = sources[index++];
-            script.async = true;
-            script.onload = () => resolve(typeof window.jsQR === "function");
-            script.onerror = tryNext;
-            document.head.appendChild(script);
-          };
-          tryNext();
-        }).finally(() => { jsqrLoadPromise = null; });
-        return jsqrLoadPromise;
       }
       function showView(id) {
         stopCamera();
@@ -358,47 +362,82 @@
         $("secureStatus").innerHTML = url.startsWith("https:") ? '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> HTTPS connection' : '<svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10 3h4l8 17H2L10 3Z"/></svg> Not encrypted — proceed carefully';
       }
       async function startCamera() {
-        setDecoderStatus("LOADING QR ENGINE");
-        const decoderReadyPromise = ensureJsQR();
         if (!navigator.mediaDevices?.getUserMedia) {
           showCameraError("Camera access is not available in this browser or origin. Use localhost/HTTPS, or upload an image.");
           return;
         }
+        $("startBtn").disabled = true;
+        setDecoderStatus("LOADING JSQR");
+        const decoderTask = ensureJsQR();
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } } });
           video.srcObject = stream;
           await video.play();
-          const decoderReady = await decoderReadyPromise;
-          if (!decoderReady) {
-            stopCamera();
-            showCameraError("The QR decoder could not load from either CDN. Check your connection, then reload.");
-            setDecoderStatus("LIBRARY FAILED TO LOAD", "bad");
-            return;
-          }
           $("placeholder").style.display = "none";
           video.style.display = "block";
           $("scanOverlay").style.display = "grid";
           $("cameraStatus").style.display = "flex";
-          setDecoderStatus("ENGINE READY · SEARCHING", "good");
           $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop camera';
+          await decoderTask;
           scanning = true;
-          if ("BarcodeDetector" in window) {
-            try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; }
-          }
+          lastScanAt = 0;
+          setDecoderStatus("SEARCHING FOR QR CODE");
           scanLoop();
         } catch (err) {
+          if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
           const msg = err.name === "NotAllowedError" ? "Camera permission was denied. Allow camera access in your browser settings, or upload an image instead." :
             err.name === "NotFoundError" ? "No camera was found on this device. Upload an image containing a QR code instead." :
+            err.message && /jsQR|library|timed out|load/i.test(err.message) ? "The QR decoder could not load. Check the internet connection and reload the page." :
             "The camera could not be started. Check browser permissions or upload an image instead.";
           showCameraError(msg);
+          setDecoderStatus("NOT READY");
+          video.pause(); video.srcObject = null; video.style.display = "none";
+          $("placeholder").style.display = "flex";
+          $("cameraStatus").style.display = "none";
+          $("scanOverlay").style.display = "none";
+          $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg> Start camera';
+        } finally {
+          $("startBtn").disabled = false;
         }
       }
       function showCameraError(message) {
         $("permissionMessage").textContent = message;
         $("permissionModal").classList.add("show");
       }
+      function clearDetectionBox() {
+        const frame = $("cameraFrame");
+        detectionCanvas.width = Math.max(1, frame.clientWidth);
+        detectionCanvas.height = Math.max(1, frame.clientHeight);
+        detectionCtx.clearRect(0, 0, detectionCanvas.width, detectionCanvas.height);
+      }
+      function drawDetectionBox(location, sourceWidth, sourceHeight) {
+        const frame = $("cameraFrame");
+        const fw = frame.clientWidth, fh = frame.clientHeight;
+        detectionCanvas.width = Math.max(1, fw);
+        detectionCanvas.height = Math.max(1, fh);
+        detectionCtx.clearRect(0, 0, fw, fh);
+        if (!location) return;
+        // Match the video's CSS object-fit: cover transform.
+        const scale = Math.max(fw / sourceWidth, fh / sourceHeight);
+        const offsetX = (fw - sourceWidth * scale) / 2;
+        const offsetY = (fh - sourceHeight * scale) / 2;
+        const points = [location.topLeftCorner, location.topRightCorner, location.bottomRightCorner, location.bottomLeftCorner];
+        detectionCtx.beginPath();
+        points.forEach((p, i) => {
+          const x = p.x * scale + offsetX, y = p.y * scale + offsetY;
+          if (i === 0) detectionCtx.moveTo(x, y); else detectionCtx.lineTo(x, y);
+        });
+        detectionCtx.closePath();
+        detectionCtx.lineWidth = 3;
+        detectionCtx.strokeStyle = "#b8dccc";
+        detectionCtx.shadowColor = "#b8dccc";
+        detectionCtx.shadowBlur = 12;
+        detectionCtx.stroke();
+        detectionCtx.shadowBlur = 0;
+      }
       function stopCamera() {
         scanning = false;
+        scanBusy = false;
         if (rafId) cancelAnimationFrame(rafId);
         rafId = null;
         if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -406,75 +445,71 @@
         $("placeholder").style.display = "flex";
         $("scanOverlay").style.display = "none";
         $("cameraStatus").style.display = "none";
-        setDecoderStatus("CAMERA STOPPED");
+        clearDetectionBox();
         $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg> Start camera';
       }
-      async function scanLoop() {
+      function scanLoop() {
         if (!scanning) return;
-        if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
-          setDecoderStatus("WAITING FOR VIDEO FRAMES");
-          rafId = requestAnimationFrame(scanLoop);
-          return;
-        }
+        rafId = requestAnimationFrame(scanLoop);
+        if (scanBusy || video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) return;
         const now = performance.now();
-        if (!scanBusy && now - lastScanAt >= 180) {
-          lastScanAt = now;
-          scanBusy = true;
-          try {
-            if (typeof window.jsQR !== "function") {
-              setDecoderStatus("QR ENGINE NOT AVAILABLE", "bad");
-            } else {
-              // Keep the full camera frame: QR codes may be anywhere in view.
-              // 800px is a practical balance for phone CPUs and small QR codes.
-              const maxWidth = 800;
-              const w = Math.min(video.videoWidth, maxWidth);
-              const h = Math.max(1, Math.round(video.videoHeight * (w / video.videoWidth)));
-              if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
-              }
-              ctx.drawImage(video, 0, 0, w, h);
-              const pixels = ctx.getImageData(0, 0, w, h);
-              const code = window.jsQR(pixels.data, w, h, { inversionAttempts: "dontInvert" });
-              if (code && code.data) {
-                setDecoderStatus("QR FOUND", "good");
-                handleDetected(code.data);
-                return;
-              }
-              setDecoderStatus("SEARCHING · " + w + " × " + h, "good");
+        if (now - lastScanAt < 140) return;
+        lastScanAt = now;
+        scanBusy = true;
+        try {
+          const sourceWidth = video.videoWidth, sourceHeight = video.videoHeight;
+          if (!sourceWidth || !sourceHeight) return;
+          const width = Math.min(sourceWidth, 960);
+          const height = Math.round(sourceHeight * width / sourceWidth);
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(video, 0, 0, width, height);
+          const imageData = ctx.getImageData(0, 0, width, height);
+          const code = window.jsQR(imageData.data, width, height, { inversionAttempts: "attemptBoth" });
+          if (code && code.data) {
+            if (code.data !== lastCode || now - lastCodeAt > 1800) {
+              lastCode = code.data;
+              lastCodeAt = now;
+              drawDetectionBox(code.location, width, height);
+              setDecoderStatus("QR FOUND");
+              scanning = false;
+              handleDetected(code.data);
+              return;
             }
-          } catch (error) {
-            console.warn("QR frame processing error:", error);
-            setDecoderStatus("FRAME PROCESSING ERROR", "bad");
-          } finally {
-            scanBusy = false;
+          } else {
+            setDecoderStatus(`SEARCHING · ${sourceWidth} × ${sourceHeight}`);
+            clearDetectionBox();
           }
+        } catch (err) {
+          setDecoderStatus("FRAME PROCESSING ERROR");
+        } finally {
+          scanBusy = false;
         }
-        if (scanning) rafId = requestAnimationFrame(scanLoop);
       }
       async function scanImage(file) {
         if (!file) return;
         try {
+          setDecoderStatus("READING IMAGE");
+          await ensureJsQR();
           const bitmap = await createImageBitmap(file);
-          let value = null;
-          if ("BarcodeDetector" in window) {
-            try {
-              const d = new BarcodeDetector({ formats: ["qr_code"] });
-              const codes = await d.detect(bitmap);
-              value = codes[0]?.rawValue || null;
-            } catch {}
-          }
-          if (!value && window.jsQR) {
-            const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
-            canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
-            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-            const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            value = jsQR(image.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" })?.data || null;
-          }
+          const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = window.jsQR(image.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
           bitmap.close?.();
-          if (value) handleDetected(value);
-          else toast("No QR code found in that image.");
-        } catch { toast("That image could not be read."); }
+          if (code?.data) {
+            setDecoderStatus("QR FOUND IN IMAGE");
+            handleDetected(code.data);
+          } else {
+            setDecoderStatus("NO QR FOUND IN IMAGE");
+            toast("No QR code found in that image.");
+          }
+        } catch {
+          setDecoderStatus("DECODER UNAVAILABLE");
+          toast("The QR decoder could not load. Check your internet connection.");
+        }
         $("fileInput").value = "";
       }
       function launchPlayer(id) {
@@ -537,6 +572,7 @@
 
       applyTheme(getStore("scan-theme", DEFAULTS));
       renderHistory();
+      ensureJsQR().catch(() => {});
 
       if ("serviceWorker" in navigator && location.protocol !== "file:") {
         window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
