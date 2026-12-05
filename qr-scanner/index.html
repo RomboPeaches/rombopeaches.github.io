@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171719">
+  <meta name="description" content="A minimal, editorial QR scanner.">
+  <title>SCAN — QR utility</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171719;
+      --surface: #222226;
+      --surface-2: #2b2b30;
+      --line: #39393f;
+      --text: #f2f0eb;
+      --muted: #929198;
+      --accent: #c5b8f2;
+      --accent-2: #b8dccc;
+      --danger: #f0a8a8;
+      --radius: 18px;
+      --page: 720px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -.015em;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { width: min(100%, var(--page)); min-height: 100dvh; margin: 0 auto; padding: calc(20px + var(--safe-top)) 22px calc(28px + var(--safe-bottom)); }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:34px; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800; letter-spacing:.18em; }
+    .wordmark-mark { width:9px; height:9px; border-radius:2px; background:var(--accent); transform:rotate(45deg); }
+    .top-actions { display:flex; gap:8px; }
+    .icon-btn { width:42px; height:42px; border:1px solid var(--line); background:transparent; border-radius:50%; display:grid; place-items:center; cursor:pointer; transition:.2s ease; }
+    .icon-btn:active, .button:active { transform:scale(.97); }
+    svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .eyebrow { color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    h1 { margin:9px 0 8px; font-size:clamp(38px, 10vw, 58px); line-height:.98; letter-spacing:-.075em; font-weight:760; }
+    .intro { max-width:390px; color:var(--muted); font-size:14px; line-height:1.55; margin:0 0 27px; }
+    .scanner-card { position:relative; overflow:hidden; background:var(--surface); border:1px solid var(--line); border-radius:24px; padding:14px; }
+    .camera-frame { position:relative; aspect-ratio:1 / 1.03; max-height:430px; overflow:hidden; border-radius:15px; background:#101012; display:grid; place-items:center; }
+    #video { position:absolute; width:100%; height:100%; object-fit:cover; display:none; }
+    #scanCanvas { display:none; }
+    .camera-placeholder { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:15px; padding:26px; }
+    .scan-symbol { width:76px; height:76px; color:var(--accent); display:grid; place-items:center; border:1px solid #55515f; border-radius:22px; background:#c5b8f20b; }
+    .scan-symbol svg { width:36px; height:36px; stroke-width:1.25; }
+    .placeholder-title { font-size:15px; font-weight:650; }
+    .placeholder-sub { color:var(--muted); font-size:12px; line-height:1.5; max-width:230px; }
+    .scan-overlay { position:absolute; inset:0; z-index:2; pointer-events:none; display:none; place-items:center; }
+    .scan-box { width:64%; aspect-ratio:1; position:relative; }
+    .scan-box:before, .scan-box:after { content:""; position:absolute; inset:0; border:2px solid transparent; border-radius:17px; background:linear-gradient(var(--accent),var(--accent)) top left/25px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top left/2px 25px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/25px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) top right/2px 25px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/25px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom left/2px 25px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/25px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/2px 25px no-repeat; }
+    .scan-line { position:absolute; left:8%; right:8%; height:1px; top:12%; background:var(--accent); box-shadow:0 0 12px var(--accent); animation:scan 2.2s ease-in-out infinite alternate; }
+    @keyframes scan { to { top:88%; } }
+    .camera-status { position:absolute; z-index:3; left:13px; bottom:13px; display:none; align-items:center; gap:7px; padding:7px 10px; border-radius:30px; background:#101012b8; color:#f2f0eb; font-size:10px; letter-spacing:.08em; text-transform:uppercase; backdrop-filter:blur(8px); }
+    .live-dot { width:6px; height:6px; background:var(--accent-2); border-radius:50%; box-shadow:0 0 8px var(--accent-2); }
+    .scan-controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+    .button { min-height:48px; padding:0 15px; border-radius:13px; border:1px solid var(--line); background:var(--surface-2); display:flex; align-items:center; justify-content:center; gap:9px; font-size:12px; font-weight:700; cursor:pointer; transition:.18s ease; }
+    .button.primary { background:var(--accent); color:#201d28; border-color:var(--accent); }
+    .button.secondary { background:transparent; }
+    .button svg { width:17px; height:17px; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin:31px 0 12px; }
+    .section-title { font-size:11px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .text-button { border:0; padding:5px 0; background:none; color:var(--muted); font-size:11px; cursor:pointer; }
+    .history-list { display:flex; flex-direction:column; gap:8px; }
+    .history-item { width:100%; text-align:left; display:flex; align-items:center; gap:12px; padding:13px; border:1px solid var(--line); border-radius:14px; background:transparent; cursor:pointer; }
+    .history-icon { flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center; border-radius:11px; color:var(--accent); background:#c5b8f214; }
+    .history-copy { min-width:0; flex:1; }
+    .history-main { display:block; font-size:12px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .history-meta { display:block; color:var(--muted); font-size:10px; margin-top:4px; }
+    .empty-history { padding:18px 4px; color:var(--muted); font-size:12px; }
+    .footer-note { color:#66656d; font-size:10px; line-height:1.5; margin-top:28px; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .back-row { display:flex; align-items:center; gap:10px; margin-bottom:26px; }
+    .back-button { border:0; background:none; color:var(--muted); padding:7px 0; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; }
+    .result-type { display:inline-flex; gap:7px; align-items:center; padding:7px 10px; border-radius:30px; color:var(--accent-2); background:#b8dccc12; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .result-title { font-size:clamp(28px,8vw,42px); overflow-wrap:anywhere; letter-spacing:-.06em; line-height:1.02; margin:17px 0 10px; }
+    .url-box { border:1px solid var(--line); border-radius:15px; padding:15px; background:var(--surface); margin:22px 0 14px; }
+    .url-label { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.14em; margin-bottom:8px; }
+    .url-value { font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+    .secure { display:flex; gap:7px; align-items:center; margin-top:12px; color:var(--accent-2); font-size:11px; }
+    .secure svg { width:14px; height:14px; }
+    .result-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .result-actions .wide { grid-column:1/-1; }
+    .settings-panel { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:17px; margin:13px 0; }
+    .setting-label { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:13px; font-weight:650; }
+    .setting-hint { color:var(--muted); font-size:11px; line-height:1.5; margin-top:7px; }
+    .color-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:17px; }
+    .color-field { display:flex; align-items:center; gap:9px; font-size:11px; color:var(--muted); }
+    input[type=color] { width:38px; height:34px; border:1px solid var(--line); border-radius:9px; padding:2px; background:var(--surface-2); }
+    .toast { position:fixed; z-index:30; bottom:calc(22px + var(--safe-bottom)); left:50%; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#f2f0eb; color:#171719; border-radius:30px; padding:11px 16px; font-size:12px; font-weight:700; transition:.25s; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .modal-backdrop { position:fixed; inset:0; z-index:40; background:#0009; display:none; align-items:flex-end; justify-content:center; padding:15px; }
+    .modal-backdrop.show { display:flex; }
+    .modal { width:min(100%,520px); border:1px solid var(--line); border-radius:22px; padding:20px; background:var(--surface); }
+    .modal h2 { font-size:20px; margin:0 0 8px; letter-spacing:-.04em; }
+    .modal p { color:var(--muted); font-size:12px; line-height:1.55; margin:0 0 17px; }
+    .modal-actions { display:flex; gap:9px; }
+    .modal-actions .button { flex:1; }
+    /* Immersive YouTube view */
+    .player { position:fixed; inset:0; z-index:100; background:#000; display:none; align-items:center; justify-content:center; }
+    .player.active { display:flex; }
+    .player iframe { width:100%; height:100%; border:0; background:#000; }
+    .player-exit { position:absolute; z-index:3; top:calc(18px + var(--safe-top)); left:50%; transform:translate(-50%,-8px); opacity:0; pointer-events:none; width:48px; height:48px; display:grid; place-items:center; border:1px solid #ffffff45; border-radius:50%; background:#151515b8; color:white; backdrop-filter:blur(12px); transition:opacity .25s, transform .25s; cursor:pointer; }
+    .player-exit svg { width:22px; height:22px; }
+    .player.show-controls .player-exit { opacity:1; pointer-events:auto; transform:translate(-50%,0); }
+    .player-hint { position:absolute; bottom:calc(25px + var(--safe-bottom)); left:50%; transform:translateX(-50%); color:#ffffffa8; font-size:10px; letter-spacing:.08em; pointer-events:none; opacity:0; transition:opacity .25s; }
+    .player.show-controls .player-hint { opacity:1; }
+    @media (min-width:650px) {
+      .app { padding-top:34px; }
+      .camera-frame { aspect-ratio:1.45 / 1; }
+      .camera-placeholder { gap:12px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="wordmark"><span class="wordmark-mark"></span> SCAN / UTILITY</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="installBtn" aria-label="Install app" title="Install app" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.2-2.1 1.1-.9a7.4 7.4 0 0 1 0-1.9l-1.1-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h2.4l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.2 2.1-1.1.9a7.4 7.4 0 0 1 0 1.9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="scannerView" class="view active">
+      <div class="eyebrow">01 — Scan something</div>
+      <h1>Look closer.</h1>
+      <p class="intro">Point your camera at a QR code. Links are checked before you choose what happens next.</p>
+
+      <div class="scanner-card">
+        <div class="camera-frame" id="cameraFrame">
+          <video id="video" playsinline muted></video>
+          <canvas id="scanCanvas"></canvas>
+          <div class="camera-placeholder" id="placeholder">
+            <div class="scan-symbol">
+              <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM14 8h2v2h-2zM14 14h2v2h-2zM8 14h3v3H8z"/></svg>
+            </div>
+            <div class="placeholder-title" id="placeholderTitle">Camera standing by</div>
+            <div class="placeholder-sub" id="placeholderSub">Start scanning to activate your camera. Keep the QR code inside the frame.</div>
+          </div>
+          <div class="scan-overlay" id="scanOverlay"><div class="scan-box"><div class="scan-line"></div></div></div>
+          <div class="camera-status" id="cameraStatus"><span class="live-dot"></span> LIVE SCAN</div>
+        </div>
+        <div class="scan-controls">
+          <button class="button primary" id="startBtn">
+            <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+            Start camera
+          </button>
+          <button class="button secondary" id="uploadBtn">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+            Upload image
+          </button>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">Recent scans</div>
+        <button class="text-button" id="clearHistoryBtn">Clear history</button>
+      </div>
+      <div class="history-list" id="historyList"><div class="empty-history">Your scans will appear here.</div></div>
+      <div class="footer-note">PRIVATE BY DEFAULT · SCAN HISTORY STAYS ON THIS DEVICE</div>
+    </section>
+
+    <section id="resultView" class="view">
+      <div class="back-row"><button class="back-button" id="resultBack"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> Back to scanner</button></div>
+      <div class="eyebrow">02 — Scan result</div>
+      <div style="margin-top:16px"><span class="result-type" id="resultType">LINK</span></div>
+      <h1 class="result-title" id="resultTitle">A link was found.</h1>
+      <p class="intro" id="resultDescription">Review the destination before opening it.</p>
+      <div class="url-box">
+        <div class="url-label">Detected URL</div>
+        <div class="url-value" id="resultUrl"></div>
+        <div class="secure" id="secureStatus"></div>
+      </div>
+      <div class="result-actions">
+        <button class="button primary wide" id="openBtn">Open link <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></button>
+        <button class="button secondary" id="copyBtn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg> Copy URL</button>
+        <button class="button secondary" id="shareBtn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9.4 6.6 2.6"/></svg> Share</button>
+      </div>
+      <p class="footer-note">Only open links you recognize. A QR code can point to an untrusted destination.</p>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="back-row"><button class="back-button" id="settingsBack"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> Back</button></div>
+      <div class="eyebrow">03 — Preferences</div>
+      <h1>Make it yours.</h1>
+      <p class="intro">A small set of controls. Your choices are saved on this device.</p>
+      <div class="settings-panel">
+        <div class="setting-label">Interface palette <span class="eyebrow">CUSTOM</span></div>
+        <div class="setting-hint">Adjust the highlight colors. Changes apply immediately.</div>
+        <div class="color-row">
+          <label class="color-field">Primary accent <input type="color" id="accentPicker" value="#c5b8f2"></label>
+          <label class="color-field">Soft accent <input type="color" id="accent2Picker" value="#b8dccc"></label>
+        </div>
+      </div>
+      <div class="settings-panel">
+        <div class="setting-label">Camera scanning</div>
+        <div class="setting-hint">Uses the rear camera when available. Camera access requires localhost or a secure HTTPS origin.</div>
+      </div>
+      <div class="settings-panel">
+        <div class="setting-label">Local scan history</div>
+        <div class="setting-hint">Up to 20 recent scans are stored in this browser's local storage. Nothing is sent to a server.</div>
+      </div>
+      <button class="button secondary" id="resetThemeBtn" style="width:100%">Reset colors</button>
+    </section>
+  </main>
+
+  <div class="player" id="player" aria-hidden="true">
+    <iframe id="youtubeFrame" title="YouTube video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <button class="player-exit" id="playerExit" aria-label="Exit video and return to scanner">
+      <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="player-hint">TAP TO SHOW CONTROLS</div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="permissionModal">
+    <div class="modal">
+      <h2>Camera unavailable</h2>
+      <p id="permissionMessage">Allow camera access in your browser settings, or upload an image containing a QR code instead.</p>
+      <div class="modal-actions">
+        <button class="button secondary" id="modalClose">Close</button>
+        <button class="button primary" id="modalUpload">Upload image</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const views = ["scannerView", "resultView", "settingsView"];
+      const video = $("video"), canvas = $("scanCanvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+      let stream = null, scanning = false, rafId = null, detector = null, currentUrl = "", deferredInstall = null, lastScanAt = 0, playerTimer = null;
+
+      const DEFAULTS = { accent: "#c5b8f2", accent2: "#b8dccc" };
+      const getStore = (key, fallback) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
+      const setStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+      function toast(message) {
+        $("toast").textContent = message;
+        $("toast").classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2100);
+      }
+      function showView(id) {
+        stopCamera();
+        views.forEach(v => $(v).classList.toggle("active", v === id));
+      }
+      function applyTheme(theme) {
+        document.documentElement.style.setProperty("--accent", theme.accent);
+        document.documentElement.style.setProperty("--accent-2", theme.accent2);
+        $("accentPicker").value = theme.accent;
+        $("accent2Picker").value = theme.accent2;
+        setStore("scan-theme", theme);
+      }
+      function getHistory() { return getStore("scan-history", []); }
+      function saveHistory(value) {
+        const history = getHistory().filter(item => item.value !== value);
+        history.unshift({ value, date: Date.now() });
+        setStore("scan-history", history.slice(0, 20));
+        renderHistory();
+      }
+      function renderHistory() {
+        const list = $("historyList"), history = getHistory();
+        if (!history.length) { list.innerHTML = '<div class="empty-history">Your scans will appear here.</div>'; return; }
+        list.innerHTML = "";
+        history.slice(0, 8).forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "history-item";
+          const host = safeHost(item.value);
+          btn.innerHTML = `<span class="history-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg></span><span class="history-copy"><span class="history-main"></span><span class="history-meta">${new Date(item.date).toLocaleDateString()}</span></span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>`;
+          btn.querySelector(".history-main").textContent = host || item.value;
+          btn.addEventListener("click", () => handleDetected(item.value, false));
+          list.appendChild(btn);
+        });
+      }
+      function safeHost(value) {
+        try { const u = new URL(value); return u.hostname.replace(/^www\./, ""); } catch { return value.slice(0, 80); }
+      }
+      function normalizeUrl(raw) {
+        const value = String(raw || "").trim();
+        if (/^https?:\/\//i.test(value)) return value;
+        if (/^(www\.)/i.test(value)) return "https://" + value;
+        return null;
+      }
+      function youtubeId(raw) {
+        try {
+          const u = new URL(raw);
+          const host = u.hostname.replace(/^www\./, "").toLowerCase();
+          if (host === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || null;
+          if (host.endsWith("youtube.com")) {
+            if (u.pathname === "/watch") return u.searchParams.get("v");
+            const parts = u.pathname.split("/").filter(Boolean);
+            if (["shorts", "embed", "live"].includes(parts[0])) return parts[1] || null;
+          }
+        } catch {}
+        return null;
+      }
+      function handleDetected(raw, addHistory = true) {
+        const url = normalizeUrl(raw);
+        if (!url) { toast("This scanner currently supports web links only."); return; }
+        currentUrl = url;
+        if (addHistory) saveHistory(url);
+        const id = youtubeId(url);
+        if (id && /^[\w-]{11}$/.test(id)) { launchPlayer(id); return; }
+        showView("resultView");
+        $("resultType").textContent = "WEB LINK";
+        $("resultTitle").textContent = safeHost(url);
+        $("resultDescription").textContent = "Review the destination before opening it.";
+        $("resultUrl").textContent = url;
+        $("secureStatus").innerHTML = url.startsWith("https:") ? '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> HTTPS connection' : '<svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10 3h4l8 17H2L10 3Z"/></svg> Not encrypted — proceed carefully';
+      }
+      async function startCamera() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showCameraError("Camera access is not available in this browser or origin. Use localhost/HTTPS, or upload an image.");
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } } });
+          video.srcObject = stream;
+          await video.play();
+          $("placeholder").style.display = "none";
+          video.style.display = "block";
+          $("scanOverlay").style.display = "grid";
+          $("cameraStatus").style.display = "flex";
+          $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop camera';
+          scanning = true;
+          if ("BarcodeDetector" in window) {
+            try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; }
+          }
+          scanLoop();
+        } catch (err) {
+          const msg = err.name === "NotAllowedError" ? "Camera permission was denied. Allow camera access in your browser settings, or upload an image instead." :
+            err.name === "NotFoundError" ? "No camera was found on this device. Upload an image containing a QR code instead." :
+            "The camera could not be started. Check browser permissions or upload an image instead.";
+          showCameraError(msg);
+        }
+      }
+      function showCameraError(message) {
+        $("permissionMessage").textContent = message;
+        $("permissionModal").classList.add("show");
+      }
+      function stopCamera() {
+        scanning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        video.pause(); video.srcObject = null; video.style.display = "none";
+        $("placeholder").style.display = "flex";
+        $("scanOverlay").style.display = "none";
+        $("cameraStatus").style.display = "none";
+        $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg> Start camera';
+      }
+      async function scanLoop() {
+        if (!scanning || video.readyState < 2) { if (scanning) rafId = requestAnimationFrame(scanLoop); return; }
+        const now = performance.now();
+        if (now - lastScanAt > 140) {
+          lastScanAt = now;
+          try {
+            if (detector) {
+              const codes = await detector.detect(video);
+              if (codes.length && codes[0].rawValue) { handleDetected(codes[0].rawValue); return; }
+            } else if (window.jsQR) {
+              const w = Math.min(video.videoWidth, 720), h = Math.round(video.videoHeight * (w / video.videoWidth));
+              canvas.width = w; canvas.height = h;
+              ctx.drawImage(video, 0, 0, w, h);
+              const image = ctx.getImageData(0, 0, w, h);
+              const code = jsQR(image.data, w, h, { inversionAttempts: "dontInvert" });
+              if (code?.data) { handleDetected(code.data); return; }
+            } else {
+              $("placeholderTitle").textContent = "Scanner library unavailable";
+              $("placeholderSub").textContent = "Check your internet connection, then reload the page.";
+            }
+          } catch {}
+        }
+        if (scanning) rafId = requestAnimationFrame(scanLoop);
+      }
+      async function scanImage(file) {
+        if (!file) return;
+        try {
+          const bitmap = await createImageBitmap(file);
+          let value = null;
+          if ("BarcodeDetector" in window) {
+            try {
+              const d = new BarcodeDetector({ formats: ["qr_code"] });
+              const codes = await d.detect(bitmap);
+              value = codes[0]?.rawValue || null;
+            } catch {}
+          }
+          if (!value && window.jsQR) {
+            const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+            canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            value = jsQR(image.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" })?.data || null;
+          }
+          bitmap.close?.();
+          if (value) handleDetected(value);
+          else toast("No QR code found in that image.");
+        } catch { toast("That image could not be read."); }
+        $("fileInput").value = "";
+      }
+      function launchPlayer(id) {
+        stopCamera();
+        $("youtubeFrame").src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=0&rel=0`;
+        $("player").classList.add("active", "show-controls");
+        $("player").setAttribute("aria-hidden", "false");
+        resetPlayerTimer();
+        // Fullscreen is best-effort; browsers may require a direct user gesture.
+        const player = $("player");
+        if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+      }
+      function resetPlayerTimer() {
+        $("player").classList.add("show-controls");
+        clearTimeout(playerTimer);
+        playerTimer = setTimeout(() => $("player").classList.remove("show-controls"), 2800);
+      }
+      function exitPlayer() {
+        clearTimeout(playerTimer);
+        $("youtubeFrame").src = "about:blank";
+        $("player").classList.remove("active", "show-controls");
+        $("player").setAttribute("aria-hidden", "true");
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        showView("scannerView");
+      }
+
+      $("startBtn").addEventListener("click", () => scanning ? stopCamera() : startCamera());
+      $("uploadBtn").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => scanImage(e.target.files?.[0]));
+      $("modalClose").addEventListener("click", () => $("permissionModal").classList.remove("show"));
+      $("modalUpload").addEventListener("click", () => { $("permissionModal").classList.remove("show"); $("fileInput").click(); });
+      $("settingsBtn").addEventListener("click", () => { showView("settingsView"); });
+      $("settingsBack").addEventListener("click", () => showView("scannerView"));
+      $("resultBack").addEventListener("click", () => showView("scannerView"));
+      $("openBtn").addEventListener("click", () => { if (currentUrl) window.open(currentUrl, "_blank", "noopener,noreferrer"); });
+      $("copyBtn").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(currentUrl); toast("URL copied"); }
+        catch { toast("Clipboard access unavailable"); }
+      });
+      $("shareBtn").addEventListener("click", async () => {
+        if (navigator.share) { try { await navigator.share({ title: "Scanned link", url: currentUrl }); } catch {} }
+        else { try { await navigator.clipboard.writeText(currentUrl); toast("URL copied — sharing unavailable"); } catch { toast("Sharing unavailable"); } }
+      });
+      $("clearHistoryBtn").addEventListener("click", () => { setStore("scan-history", []); renderHistory(); toast("History cleared"); });
+      $("accentPicker").addEventListener("input", () => applyTheme({ accent: $("accentPicker").value, accent2: $("accent2Picker").value }));
+      $("accent2Picker").addEventListener("input", () => applyTheme({ accent: $("accentPicker").value, accent2: $("accent2Picker").value }));
+      $("resetThemeBtn").addEventListener("click", () => applyTheme(DEFAULTS));
+      $("player").addEventListener("pointerdown", e => { if (e.target.closest("#playerExit")) return; resetPlayerTimer(); });
+      $("playerExit").addEventListener("click", exitPlayer);
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && $("player").classList.contains("active")) exitPlayer(); });
+      window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; $("installBtn").hidden = false; });
+      $("installBtn").addEventListener("click", async () => {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        $("installBtn").hidden = true;
+      });
+      window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; toast("App installed"); });
+
+      applyTheme(getStore("scan-theme", DEFAULTS));
+      renderHistory();
+
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>
