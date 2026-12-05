@@ -166,6 +166,9 @@
           </button>
           <input type="file" id="fileInput" accept="image/*" hidden>
         </div>
+        <div id="decoderStatus" style="padding:10px 3px 1px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase">
+          DECODER · WAITING FOR CAMERA
+        </div>
       </div>
 
       <div class="section-head">
@@ -239,13 +242,13 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
       const views = ["scannerView", "resultView", "settingsView"];
       const video = $("video"), canvas = $("scanCanvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
-      let stream = null, scanning = false, rafId = null, detector = null, currentUrl = "", deferredInstall = null, lastScanAt = 0, playerTimer = null;
+      let stream = null, scanning = false, rafId = null, currentUrl = "", deferredInstall = null, lastScanAt = 0, playerTimer = null, scanBusy = false, jsqrLoadPromise = null;
 
       const DEFAULTS = { accent: "#c5b8f2", accent2: "#b8dccc" };
       const getStore = (key, fallback) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
@@ -256,6 +259,35 @@
         $("toast").classList.add("show");
         clearTimeout(toast.timer);
         toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2100);
+      }
+      function setDecoderStatus(message, state = "normal") {
+        const el = $("decoderStatus");
+        if (!el) return;
+        el.textContent = "DECODER · " + message;
+        el.style.color = state === "good" ? "var(--accent-2)" : state === "bad" ? "var(--danger)" : "var(--muted)";
+      }
+      function ensureJsQR() {
+        if (typeof window.jsQR === "function") return Promise.resolve(true);
+        if (jsqrLoadPromise) return jsqrLoadPromise;
+        jsqrLoadPromise = new Promise(resolve => {
+          const sources = [
+            "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
+            "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"
+          ];
+          let index = 0;
+          const tryNext = () => {
+            if (typeof window.jsQR === "function") { resolve(true); return; }
+            if (index >= sources.length) { resolve(false); return; }
+            const script = document.createElement("script");
+            script.src = sources[index++];
+            script.async = true;
+            script.onload = () => resolve(typeof window.jsQR === "function");
+            script.onerror = tryNext;
+            document.head.appendChild(script);
+          };
+          tryNext();
+        }).finally(() => { jsqrLoadPromise = null; });
+        return jsqrLoadPromise;
       }
       function showView(id) {
         stopCamera();
@@ -326,6 +358,8 @@
         $("secureStatus").innerHTML = url.startsWith("https:") ? '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> HTTPS connection' : '<svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10 3h4l8 17H2L10 3Z"/></svg> Not encrypted — proceed carefully';
       }
       async function startCamera() {
+        setDecoderStatus("LOADING QR ENGINE");
+        const decoderReadyPromise = ensureJsQR();
         if (!navigator.mediaDevices?.getUserMedia) {
           showCameraError("Camera access is not available in this browser or origin. Use localhost/HTTPS, or upload an image.");
           return;
@@ -334,10 +368,18 @@
           stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } } });
           video.srcObject = stream;
           await video.play();
+          const decoderReady = await decoderReadyPromise;
+          if (!decoderReady) {
+            stopCamera();
+            showCameraError("The QR decoder could not load from either CDN. Check your connection, then reload.");
+            setDecoderStatus("LIBRARY FAILED TO LOAD", "bad");
+            return;
+          }
           $("placeholder").style.display = "none";
           video.style.display = "block";
           $("scanOverlay").style.display = "grid";
           $("cameraStatus").style.display = "flex";
+          setDecoderStatus("ENGINE READY · SEARCHING", "good");
           $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop camera';
           scanning = true;
           if ("BarcodeDetector" in window) {
@@ -364,43 +406,48 @@
         $("placeholder").style.display = "flex";
         $("scanOverlay").style.display = "none";
         $("cameraStatus").style.display = "none";
+        setDecoderStatus("CAMERA STOPPED");
         $("startBtn").innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg> Start camera';
       }
       async function scanLoop() {
-        if (!scanning || video.readyState < 2) { if (scanning) rafId = requestAnimationFrame(scanLoop); return; }
+        if (!scanning) return;
+        if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
+          setDecoderStatus("WAITING FOR VIDEO FRAMES");
+          rafId = requestAnimationFrame(scanLoop);
+          return;
+        }
         const now = performance.now();
-        if (now - lastScanAt > 140) {
+        if (!scanBusy && now - lastScanAt >= 180) {
           lastScanAt = now;
-          // Prefer the native detector where it works, but never let a broken
-          // implementation prevent the jsQR fallback from scanning frames.
-          let nativeResult = null;
-          if (detector) {
-            try {
-              const codes = await detector.detect(video);
-              nativeResult = codes.find(code => code.rawValue)?.rawValue || null;
-            } catch (error) {
-              console.warn("Native BarcodeDetector failed; switching to jsQR.", error);
-              detector = null;
-            }
-          }
-          if (nativeResult) { handleDetected(nativeResult); return; }
-
-          // jsQR also runs when the native API exists but returns no result.
-          if (window.jsQR) {
-            try {
-              const w = Math.min(video.videoWidth, 720);
-              const h = Math.round(video.videoHeight * (w / video.videoWidth));
-              canvas.width = w; canvas.height = h;
+          scanBusy = true;
+          try {
+            if (typeof window.jsQR !== "function") {
+              setDecoderStatus("QR ENGINE NOT AVAILABLE", "bad");
+            } else {
+              // Keep the full camera frame: QR codes may be anywhere in view.
+              // 800px is a practical balance for phone CPUs and small QR codes.
+              const maxWidth = 800;
+              const w = Math.min(video.videoWidth, maxWidth);
+              const h = Math.max(1, Math.round(video.videoHeight * (w / video.videoWidth)));
+              if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+              }
               ctx.drawImage(video, 0, 0, w, h);
-              const image = ctx.getImageData(0, 0, w, h);
-              const code = jsQR(image.data, w, h, { inversionAttempts: "dontInvert" });
-              if (code?.data) { handleDetected(code.data); return; }
-            } catch (error) {
-              console.warn("jsQR frame scan failed.", error);
+              const pixels = ctx.getImageData(0, 0, w, h);
+              const code = window.jsQR(pixels.data, w, h, { inversionAttempts: "dontInvert" });
+              if (code && code.data) {
+                setDecoderStatus("QR FOUND", "good");
+                handleDetected(code.data);
+                return;
+              }
+              setDecoderStatus("SEARCHING · " + w + " × " + h, "good");
             }
-          } else if (!detector) {
-            $("placeholderTitle").textContent = "Scanner library unavailable";
-            $("placeholderSub").textContent = "The QR decoder did not load. Check your connection and reload.";
+          } catch (error) {
+            console.warn("QR frame processing error:", error);
+            setDecoderStatus("FRAME PROCESSING ERROR", "bad");
+          } finally {
+            scanBusy = false;
           }
         }
         if (scanning) rafId = requestAnimationFrame(scanLoop);
