@@ -941,6 +941,7 @@
   </div>
 
   <script>
+
     const fields = ["Abfahrt Zentrale", "Ankunft Kunde", "Fertigstellung", "Ankunft Zentrale"];
 
     const load = () => JSON.parse(localStorage.getItem("entries") || "[]");
@@ -1836,6 +1837,28 @@
       navigator.serviceWorker.register("./service_worker.js");
     }
 
+
+    // WakeLock (Bildschirm wach halten)
+    let wakeLock = null;
+
+    async function activateWakeLock() {
+
+      try {
+
+        wakeLock = await navigator.wakeLock.request("screen");
+
+        console.log("Bildschirm bleibt aktiv");
+
+        wakeLock.addEventListener("release", () => {
+          console.log("Wake Lock beendet");
+        });
+
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    activateWakeLock();
+
   </script>
 
   <button id="home-btn" onclick="scrollToTop()">
@@ -1850,4 +1873,4 @@
 </body>
 
 </html>
-<!-- ...existing code... -->
+<!-- ...existing code... -->activateWakeLock()
