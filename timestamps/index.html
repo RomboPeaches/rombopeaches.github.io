@@ -1857,7 +1857,16 @@
         console.error(error);
       }
     }
+
     activateWakeLock();
+
+    async function deactivateWakeLock() {
+
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    }
 
   </script>
 
