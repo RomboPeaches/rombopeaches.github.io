@@ -1858,8 +1858,6 @@
       }
     }
 
-    activateWakeLock();
-
     async function deactivateWakeLock() {
 
       if (wakeLock) {
@@ -1867,6 +1865,7 @@
         wakeLock = null;
       }
     }
+    activateWakeLock();
 
   </script>
 
@@ -1882,4 +1881,4 @@
 </body>
 
 </html>
-<!-- ...existing code... -->activateWakeLock()
+<!-- ...existing code... -->
