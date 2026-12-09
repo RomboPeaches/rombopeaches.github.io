@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fieldnotes — Archive Search</title>
+<style>
+:root{--paper:#f5f3ee;--ink:#20221f;--muted:#85867f;--line:#deddd5;--accent:#b34e35;--panel:#fbfaf7;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1440px;margin:auto;padding:32px 5vw 70px}
+.topline{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding-bottom:13px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.brand{font-weight:700}.edition{color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;padding:48px 0 34px}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:13px}
+h1{font:normal clamp(48px,8vw,100px)/.88 var(--serif);letter-spacing:-.065em;margin:0}
+.intro{max-width:260px;color:var(--muted);font:16px/1.5 var(--serif);padding-bottom:4px}
+.toolbar{display:grid;grid-template-columns:minmax(240px,1fr) auto auto;gap:10px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);align-items:center}
+.search-wrap{position:relative}.search-wrap:before{content:"⌕";position:absolute;left:15px;top:8px;font-size:23px;color:var(--muted)}
+#search{width:100%;height:44px;padding:0 42px;border:1px solid var(--line);background:var(--panel);outline:none;border-radius:0}
+#search:focus{border-color:var(--ink)}#clear{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--muted);font-size:20px}
+select,.upload{height:44px;border:1px solid var(--line);background:var(--panel);padding:0 13px;color:var(--ink)}
+.upload{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#file{display:none}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:17px 0 13px;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.meta strong{color:var(--ink);font-weight:600}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px}
+aside{padding-top:8px}.filter-title{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 13px}
+.filters{display:flex;flex-direction:column;gap:3px;margin-bottom:32px}
+.filter{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:0;background:transparent;text-align:left;color:#66675f;font-size:13px}
+.filter:hover,.filter.active{background:#eae8e0;color:var(--ink)}.filter.active{box-shadow:inset 2px 0 var(--accent)}
+.count{font-size:10px;color:var(--muted)}
+.hint{font:13px/1.5 var(--serif);color:var(--muted);border-top:1px solid var(--line);padding-top:15px}
+.results{min-width:0}.result-head{display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px;border-bottom:1px solid var(--ink);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.list{display:flex;flex-direction:column}
+.card{display:grid;grid-template-columns:42px minmax(0,1fr) 150px;gap:16px;padding:21px 5px 22px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.card:hover{background:rgba(255,255,255,.35)}
+.index{font:13px var(--serif);color:#aaa99f;padding-top:3px}
+.card-main{min-width:0}.card-title{font:normal clamp(19px,2.1vw,25px)/1.15 var(--serif);letter-spacing:-.025em;margin:0 0 8px}
+.card-notes{font-size:12px;line-height:1.55;color:#77786f;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:760px}
+.card-side{text-align:right;font-size:11px;color:var(--muted);line-height:1.7}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.location{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;margin-top:5px}
+.empty{padding:70px 20px;text-align:center;color:var(--muted);font:20px var(--serif)}
+.footer{display:flex;justify-content:space-between;border-top:1px solid var(--ink);margin-top:42px;padding-top:13px;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.overlay{position:fixed;inset:0;background:rgba(25,26,23,.35);display:none;justify-content:flex-end;z-index:5}
+.overlay.open{display:flex}.detail{width:min(620px,100%);height:100%;overflow:auto;background:var(--panel);padding:34px clamp(22px,5vw,58px);box-shadow:-10px 0 40px #0001}
+.detail-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}
+.close{border:0;background:none;font-size:25px;color:var(--muted)}
+.detail h2{font:normal 40px/1.05 var(--serif);letter-spacing:-.04em;margin:35px 0 24px}
+.detail-section{border-top:1px solid var(--line);padding:17px 0}.detail-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.detail-value{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.time-item span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.badge{font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line);padding:6px 8px;color:var(--muted)}
+mark{background:#f1d8a9;color:inherit}
+@media(max-width:760px){.shell{padding:22px 20px 50px}.hero{grid-template-columns:1fr;padding:38px 0 27px}.intro{max-width:330px}.toolbar{grid-template-columns:1fr 1fr}.search-wrap{grid-column:1/-1}.layout{grid-template-columns:1fr;gap:20px}aside{display:grid;grid-template-columns:1fr;}.filters{flex-direction:row;flex-wrap:wrap;margin-bottom:4px}.filter{padding:8px 10px}.hint{display:none}.card{grid-template-columns:28px minmax(0,1fr);gap:10px}.card-side{grid-column:2;text-align:left;display:flex;gap:13px;flex-wrap:wrap}.location{max-width:100%;margin:0}.card-notes{-webkit-line-clamp:3}.footer{gap:15px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topline"><div class="brand">FIELDNOTES / ARCHIVE</div><div class="edition">A searchable record · Vol. 01</div></div>
+  <header class="hero">
+    <div><div class="eyebrow">Work orders & field records</div><h1>The<br>Archive.</h1></div>
+    <div class="intro">A quiet index of jobs, notes, locations and time records. Search the details, not just the titles.</div>
+  </header>
+  <section class="toolbar">
+    <div class="search-wrap"><input id="search" type="search" placeholder="Search names, notes, addresses, phone numbers…" autocomplete="off"><button id="clear" aria-label="Clear search">×</button></div>
+    <select id="sort" aria-label="Sort results"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select>
+    <label class="upload" for="file">＋ Load JSON<input id="file" type="file" accept=".json,application/json"></label>
+  </section>
+  <div class="meta"><div><strong id="total">0</strong> records in archive</div><div id="loaded">No file loaded</div></div>
+  <div class="layout">
+    <aside>
+      <div class="filter-title">Browse records</div>
+      <nav class="filters">
+        <button class="filter active" data-filter="all">All records <span class="count" id="count-all">0</span></button>
+        <button class="filter" data-filter="active">Active <span class="count" id="count-active">0</span></button>
+        <button class="filter" data-filter="archived">Archived <span class="count" id="count-archived">0</span></button>
+        <button class="filter" data-filter="notes">With notes <span class="count" id="count-notes">0</span></button>
+        <button class="filter" data-filter="location">With location <span class="count" id="count-location">0</span></button>
+      </nav>
+      <div class="hint">Tip: search across every field, including ticket notes, room numbers, serial numbers, addresses and contact details.</div>
+    </aside>
+    <main class="results">
+      <div class="result-head"><span>Index / <span id="filter-name">All records</span></span><span id="shown">0 results</span></div>
+      <div class="list" id="list"></div>
+    </main>
+  </div>
+  <footer class="footer"><span>Fieldnotes — Private archive</span><span>Local search · No data uploaded</span></footer>
+</div>
+<div class="overlay" id="overlay">
+  <article class="detail" role="dialog" aria-modal="true" aria-label="Record details">
+    <div class="detail-top"><span class="eyebrow" style="margin:0">Record detail</span><button class="close" id="close" aria-label="Close">×</button></div>
+    <div id="detail-content"></div>
+  </article>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let records=[], currentFilter='all', query='';
+const timeKeys=['Abfahrt Zentrale','Ankunft Kunde','Fertigstellung','Ankunft Zentrale'];
+const norm=v=>String(v??'').toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function searchable(r){return norm([r.name,r.notes,r.phone,r.location,...Object.values(r.times||{}),r.active?'active':'',r.archived?'archived':''].join(' '))}
+function dateValue(r){let vals=Object.values(r.times||{}).filter(Boolean);let dates=vals.map(v=>{let m=String(v).match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);return m?new Date(+('20'+m[3]).slice(-4),+m[2]-1,+m[1]).getTime():0}).filter(Boolean);return dates.length?Math.max(...dates):0}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function highlight(text,q){let safe=escapeHTML(text);if(!q.trim())return safe;let terms=q.trim().split(/\s+/).filter(Boolean).sort((a,b)=>b.length-a.length);for(const t of terms){let re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');safe=safe.replace(re,'<mark>$1</mark>')}return safe}
+function matchesFilter(r){if(currentFilter==='active')return !!r.active;if(currentFilter==='archived')return !!r.archived;if(currentFilter==='notes')return !!String(r.notes||'').trim();if(currentFilter==='location')return !!String(r.location||'').trim();return true}
+function render(){
+ const counts={all:records.length,active:0,archived:0,notes:0,location:0};
+ records.forEach(r=>{if(r.active)counts.active++;if(r.archived)counts.archived++;if(String(r.notes||'').trim())counts.notes++;if(String(r.location||'').trim())counts.location++});
+ Object.entries(counts).forEach(([k,v])=>$('#count-'+k).textContent=v);
+ $('#total').textContent=records.length.toLocaleString('de-DE');
+ let found=records.map((r,i)=>({...r,_i:i})).filter(r=>matchesFilter(r)&&(!query||searchable(r).includes(norm(query))));
+ const sort=$('#sort').value;
+ found.sort((a,b)=>sort==='az'?String(a.name).localeCompare(String(b.name),'de'):sort==='za'?String(b.name).localeCompare(String(a.name),'de'):sort==='oldest'?dateValue(a)-dateValue(b):dateValue(b)-dateValue(a));
+ $('#shown').textContent=found.length+' '+(found.length===1?'result':'results');
+ $('#filter-name').textContent=({all:'All records',active:'Active',archived:'Archived',notes:'With notes',location:'With location'})[currentFilter];
+ $('#list').innerHTML=found.length?found.map((r,n)=>`<article class="card" data-index="${r._i}">
+ <div class="index">${String(n+1).padStart(2,'0')}</div>
+ <div class="card-main"><h2 class="card-title">${highlight(r.name||'Untitled record',query)}</h2><div class="card-notes">${highlight(r.notes||'No notes recorded.',query)}</div></div>
+ <div class="card-side"><div>${r.times?.['Ankunft Kunde']?escapeHTML(r.times['Ankunft Kunde'].split(',')[0]):'Undated'}</div><div>${r.active?'<span class="dot" style="background:#5b8d68"></span>Active':r.archived?'<span class="dot" style="background:#aaa"></span>Archived':'<span class="dot" style="background:#d19a4b"></span>Unmarked'}</div><div class="location">${escapeHTML(r.location||r.phone||'')}</div></div>
+ </article>`).join(''):'<div class="empty">No records found.<br><span style="font:12px Arial">Try another search or clear the current filter.</span></div>';
+}
+function detail(r){
+ const times=timeKeys.map(k=>`<div class="time-item"><span>${escapeHTML(k)}</span><div class="detail-value">${escapeHTML(r.times?.[k]||'—')}</div></div>`).join('');
+ $('#detail-content').innerHTML=`<h2>${escapeHTML(r.name||'Untitled record')}</h2><div class="badges"><span class="badge">${r.active?'Active':r.archived?'Archived':'Unmarked'}</span>${r.phone?'<span class="badge">'+escapeHTML(r.phone)+'</span>':''}</div>
+ <section class="detail-section"><div class="detail-label">Field notes</div><div class="detail-value">${escapeHTML(r.notes||'No notes recorded.')}</div></section>
+ <section class="detail-section"><div class="detail-label">Time record</div><div class="times">${times}</div></section>
+ <section class="detail-section"><div class="detail-label">Location</div><div class="detail-value">${escapeHTML(r.location||'—')}</div></section>
+ <section class="detail-section"><div class="detail-label">Contact</div><div class="detail-value">${escapeHTML(r.phone||'—')}</div></section>`;
+ $('#overlay').classList.add('open');
+}
+$('#list').addEventListener('click',e=>{let card=e.target.closest('.card');if(card)detail(records[+card.dataset.index])});
+$('#search').addEventListener('input',e=>{query=e.target.value;render()});
+$('#clear').addEventListener('click',()=>{$('#search').value='';query='';render();$('#search').focus()});
+$('#sort').addEventListener('change',render);
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentFilter=b.dataset.filter;render()}));
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed))throw new Error('Expected a JSON array of records.');records=parsed;$('#loaded').textContent=f.name;render()}catch(err){alert('Could not read this JSON file: '+err.message)}e.target.value=''});
+$('#close').addEventListener('click',()=>$('#overlay').classList.remove('open'));
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')$('#overlay').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#overlay').classList.remove('open');if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#search').focus()}});
+fetch('./tickets-archive-2026-12-09.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d)){records=d;$('#loaded').textContent='tickets-archive-2026-12-09.json';render()}}).catch(()=>{records=[];$('#loaded').textContent='Load a JSON file to begin';render()});
+</script>
+</body>
+</html>
