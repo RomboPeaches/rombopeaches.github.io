@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medikamentenplan</title>
+<style>
+:root{--accent:#dce8f5;--ink:#24313b;--muted:#66727d;--line:#d8dee4;--paper:#fff;--bg:#f3f5f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px max(20px,calc((100vw - 980px)/2))}
+header h1{font:600 27px/1.2 Georgia,serif;margin:0 0 5px;letter-spacing:.1px}
+header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:980px;margin:24px auto;padding:0 18px 48px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px #24313b08}
+h2{font:600 20px/1.25 Georgia,serif;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+input,select,button{font:inherit}
+input[type=text],input[type=date],select{width:100%;border:1px solid #c5cdd4;border-radius:8px;padding:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #9dbbd5;outline-offset:1px}
+.med-form{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1.2fr auto;gap:9px;align-items:end}
+button{border:0;border-radius:8px;padding:10px 15px;cursor:pointer;font-weight:650}
+.primary{background:#285f86;color:white}.primary:hover{background:#1e4d70}
+.secondary{background:#edf1f4;color:#293640}.danger{background:#faeaea;color:#922d2d}
+.small{color:var(--muted);font-size:13px}
+.day-chip{display:inline-flex;align-items:center;gap:8px;border-radius:30px;padding:5px 11px;background:var(--accent);font-weight:650;font-size:13px;margin:0 0 12px}
+.day-chip i{width:11px;height:11px;border-radius:50%;background:var(--day-color);border:1px solid #0002}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border-bottom:1px solid #e6eaed;padding:9px 7px;text-align:left;vertical-align:middle}
+th{color:#697681;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td input[type=checkbox]{width:18px;height:18px;accent-color:#426b89}
+.empty{padding:18px;text-align:center;color:var(--muted);background:#f7f8f9;border-radius:9px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#status{min-height:18px;color:#356447;margin-top:8px;font-size:13px}
+.color-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.day-card{border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center;background:#fff}
+.day-card label{margin:0 0 6px;font-size:12px}
+.day-card input[type=color]{width:100%;height:34px;border:0;padding:0;background:transparent;cursor:pointer}
+@media(max-width:760px){
+  header{padding:18px 16px}
+  header h1{font-size:23px}
+  main{margin:14px auto;padding:0 10px 30px}
+  .panel{padding:15px 13px;border-radius:11px;margin-bottom:12px}
+  h2{font-size:19px}
+  .grid{grid-template-columns:1fr;gap:11px}
+  .color-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .day-card{padding:7px 5px}
+  .day-card label{font-size:11px}
+  .med-form{grid-template-columns:1fr;gap:10px}
+  .med-form>div:first-child{grid-column:auto}
+  .med-form button{width:100%;padding:12px}
+  #medList table,#medList tbody{display:block;width:100%}
+  #medList thead{display:none}
+  #medList tr{display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 8px;padding:12px 9px;margin:9px 0;border:1px solid #dfe5e9;border-radius:9px;background:#fbfcfd}
+  #medList td{display:block;border:0;padding:2px 0;min-width:0;overflow-wrap:anywhere}
+  #medList td:nth-child(1){grid-column:1;grid-row:1 / span 4;align-self:start;padding-top:4px}
+  #medList td:nth-child(2){grid-column:2;font-weight:700;font-size:15px}
+  #medList td:nth-child(3),#medList td:nth-child(4),#medList td:nth-child(5){grid-column:2;font-size:13px;color:#586570}
+  #medList td:nth-child(6){grid-column:2;display:flex;gap:7px;margin-top:7px}
+  #medList td:nth-child(6) button{flex:1;padding:9px 8px}
+  #medList td input[type=checkbox]{width:21px;height:21px}
+  .actions button{width:100%}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+@media print{body{background:#fff}header,main{display:none!important}#printArea{display:block!important}}
+#printArea{display:none}
+@page{size:A4 portrait;margin:0}
+.print-sheet{padding:12mm;font:11pt/1.38 "Segoe UI",Arial,sans-serif;color:#202a32;width:100%;--day-color:#dce8f5}
+.print-top{background:var(--day-color);border:0;border-radius:18px;padding:19px 22px 17px;margin-bottom:17px;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:inset 0 0 0 1px #26374612}
+.print-top h1{font:600 25pt/1.1 Georgia,serif;margin:0 0 13px;color:#1f2c36;letter-spacing:-.3px}
+.print-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;font-size:12pt}.print-person{font:600 16pt/1.2 Georgia,serif;color:#1f2c36}.print-date{font:700 17pt/1.2 "Segoe UI",Arial,sans-serif;color:#1f2c36;text-align:right}.print-date-label{display:block;font:600 8.5pt/1.2 "Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.09em;opacity:.72;margin-bottom:3px}
+.print-day{display:inline-block;background:rgba(255,255,255,.62);border:1px solid #26374630;border-radius:30px;padding:6px 14px;margin-top:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:9pt}
+.print-section{margin:14px 0 0;break-inside:avoid;border:1px solid #e1e6e9;border-radius:13px;padding:10px 12px 7px;background:#fff}
+.print-section h2{font:700 12pt/1.2 "Segoe UI",Arial,sans-serif;background:var(--day-color);border-radius:8px;padding:9px 12px;margin:0 0 7px;color:#24313b}
+.print-table{width:100%;border-collapse:collapse;margin:0}
+.print-table td{border-bottom:1px solid #e7ebee;padding:9px 7px}.print-table tr:last-child td{border-bottom:0}
+.print-check{display:inline-block;width:18px;height:18px;border:1.7px solid #263746;border-radius:4px;vertical-align:middle;margin:0 7px 0 2px;background:#fff}
+.print-name{font-weight:650}
+.print-dose{color:#45515b}
+.paused{font-size:9pt;color:#6b747c;font-style:italic;margin-left:5px}
+.pain-lines{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;padding:3px 2px 6px}
+.pain-line{border:1px solid #e0e5e8;border-radius:8px;min-height:38px;padding:8px 10px;color:#45515b;background:#fbfcfd}
+
+</style>
+</head>
+<body>
+<header>
+<h1>Medikamentenplan – Editor</h1>
+<p>Einfach verwalten und einen übersichtlichen Tagesplan als DIN-A4-PDF erstellen.</p>
+</header>
+<main>
+<section class="panel">
+<h2>Person und Datum</h2>
+<div class="grid">
+<div><label for="firstName">Vorname</label><input id="firstName" type="text" autocomplete="given-name"></div>
+<div><label for="lastName">Nachname</label><input id="lastName" type="text" autocomplete="family-name"></div>
+<div><label for="printDay">Wochentag</label><select id="printDay"></select></div>
+<div><label for="planDate">Datum</label><input id="planDate" type="date"></div>
+</div>
+<p class="small">Die Medikamentenliste zeigt immer nur Einträge für den ausgewählten Wochentag.</p>
+</section>
+
+<section class="panel">
+<h2>Medikamente verwalten</h2>
+<div id="selectedDayChip" class="day-chip"></div>
+<div class="med-form">
+<div><label for="medName">Medikament</label><input id="medName" type="text" placeholder="z. B. Medikamentenname"></div>
+<div><label for="medDose">Menge / Dosierung</label><input id="medDose" type="text" placeholder="z. B. 1 Tablette"></div>
+<div><label for="medSection">Tageszeit</label><select id="medSection"><option>Morgens</option><option>Mittags</option><option>Abends</option><option>Vor dem zu Bett gehen</option></select></div>
+<div><label for="medNote">Hinweis (optional)</label><input id="medNote" type="text" placeholder="z. B. nach dem Essen"></div>
+<button class="primary" id="addMed">Hinzufügen</button>
+</div>
+<div id="medList"></div>
+<p class="small">Deaktivierte Einträge bleiben im PDF sichtbar und werden dort als „pausiert“ markiert. Alle Kästchen im PDF sind leer, damit sie von Hand abgehakt werden können.</p>
+</section>
+
+<section class="panel">
+<h2>Farben der Wochentage</h2>
+<p class="small">Die gewählte Farbe wird im PDF deutlich als Seitenakzent, Tagesfeld und Abschnittsüberschrift verwendet.</p>
+<div class="color-grid" id="dayColors"></div>
+</section>
+
+<section class="panel">
+<h2>PDF erstellen</h2>
+<div class="actions"><button class="primary" id="makePdf">PDF erstellen</button></div>
+<div id="status" role="status"></div>
+</section>
+</main>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+(()=>{
+'use strict';
+const days=[
+{name:'Montag',color:'#b9d8ee'},{name:'Dienstag',color:'#f2cda9'},
+{name:'Mittwoch',color:'#d2c4ed'},{name:'Donnerstag',color:'#b9dfc8'},
+{name:'Freitag',color:'#f0dc91'},{name:'Samstag',color:'#e9bfd0'},
+{name:'Sonntag',color:'#cbd2d9'}];
+const sections=['Morgens','Mittags','Abends','Vor dem zu Bett gehen'];
+let meds=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const selectedDay=()=>$('printDay').value;
+const dayColor=()=>days.find(d=>d.name===selectedDay())?.color||'#dce8f5';
+function save(){try{localStorage.setItem('medPlanEditor',JSON.stringify({firstName:$('firstName').value,lastName:$('lastName').value,planDate:$('planDate').value,printDay:selectedDay(),days,meds}));$('status').textContent='Automatisch im Browser gespeichert.'}catch(e){$('status').textContent='Speichern im Browser nicht möglich.'}}
+function renderColors(){
+$('dayColors').innerHTML=days.map((d,i)=>`<div class="day-card"><label for="color${i}">${d.name}</label><input type="color" id="color${i}" value="${d.color}" aria-label="Farbe für ${d.name}"></div>`).join('');
+days.forEach((d,i)=>$('color'+i).addEventListener('input',e=>{d.color=e.target.value;renderDayChip();save()}));
+}
+function renderDayChip(){$('selectedDayChip').innerHTML=`<i style="--day-color:${dayColor()};background:${dayColor()}"></i>${esc(selectedDay())}`;}
+function renderMeds(){
+const list=meds.filter(m=>m.day===selectedDay()).sort((a,b)=>sections.indexOf(a.section)-sections.indexOf(b.section));
+$('medList').innerHTML=list.length?`<table><thead><tr><th>Aktiv</th><th>Medikament</th><th>Menge / Dosierung</th><th>Tageszeit</th><th>Hinweis</th><th></th></tr></thead><tbody>${list.map(m=>`<tr><td><input type="checkbox" data-action="toggle" data-id="${m.id}" ${m.active?'checked':''} aria-label="Eintrag aktiv"></td><td>${esc(m.name)}</td><td>${esc(m.dose)}</td><td>${esc(m.section)}</td><td>${esc(m.note)}</td><td><button class="secondary" data-action="edit" data-id="${m.id}">Ändern</button> <button class="danger" data-action="delete" data-id="${m.id}">Löschen</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Für diesen Wochentag sind noch keine Medikamente eingetragen.</div>';
+}
+function setDayDate(){
+const date=$('planDate').value;if(!date)return;
+const d=new Date(date+'T12:00:00'),target=days.findIndex(x=>x.name===selectedDay()),delta=(target-(d.getDay()+6)%7+7)%7;
+d.setDate(d.getDate()+delta);$('planDate').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function germanDate(s){if(!s)return '';return new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(s+'T12:00:00'))}
+function printPlan(){
+const day=selectedDay(),color=dayColor(),dayMeds=meds.filter(m=>m.day===day);
+const blocks=sections.map(section=>{
+const rows=dayMeds.filter(m=>m.section===section);
+return `<section class="print-section"><h2>${esc(section)}</h2>${rows.length?`<table class="print-table"><tbody>${rows.map(m=>`<tr><td style="width:31px"><span class="print-check"></span></td><td><span class="print-name">${esc(m.name)}</span>${m.dose?` <span class="print-dose">– ${esc(m.dose)}</span>`:''}${m.note?`<br><span class="print-dose">${esc(m.note)}</span>`:''}${!m.active?'<span class="paused">(pausiert)</span>':''}</td></tr>`).join('')}</tbody></table>`:'<div style="padding:6px 3px;color:#59636b">—</div>'}</section>`;
+}).join('');
+$('printArea').innerHTML=`<article class="print-sheet" style="--day-color:${color}">
+<div class="print-top"><h1>Medikamentenplan</h1><div class="print-meta"><div class="print-person">${esc($('firstName').value)} ${esc($('lastName').value)}</div><div class="print-date"><span class="print-date-label">Datum</span>${esc(germanDate($('planDate').value))}</div></div><div class="print-day">${esc(day)}</div></div>
+${blocks}
+<section class="print-section"><h2>Schmerzmittel nach Bedarf</h2><div class="pain-lines"><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div></div></section>
+
+</article>`;
+$('printArea').setAttribute('aria-hidden','false');window.print();$('printArea').setAttribute('aria-hidden','true');
+}
+$('printDay').innerHTML=days.map(d=>`<option>${d.name}</option>`).join('');
+const now=new Date();$('printDay').value=days[(now.getDay()+6)%7].name;$('planDate').value=todayISO();
+renderColors();
+$('printDay').addEventListener('change',()=>{setDayDate();renderMeds();renderDayChip();save()});
+$('planDate').addEventListener('change',save);
+['firstName','lastName'].forEach(id=>$(id).addEventListener('input',save));
+$('addMed').addEventListener('click',()=>{
+const name=$('medName').value.trim();if(!name){alert('Bitte einen Medikamentennamen eingeben.');return}
+meds.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),day:selectedDay(),name,dose:$('medDose').value.trim(),section:$('medSection').value,note:$('medNote').value.trim(),active:true});
+['medName','medDose','medNote'].forEach(id=>$(id).value='');renderMeds();save();
+});
+$('medList').addEventListener('change',e=>{if(!e.target.matches('[data-action="toggle"]'))return;const m=meds.find(x=>x.id===e.target.dataset.id);if(m){m.active=e.target.checked;save()}});
+$('medList').addEventListener('click',e=>{
+const b=e.target.closest('button[data-action]');if(!b)return;const i=meds.findIndex(m=>m.id===b.dataset.id);if(i<0)return;const m=meds[i];
+if(b.dataset.action==='delete'){if(confirm('Diesen Eintrag löschen?'))meds.splice(i,1)}
+if(b.dataset.action==='edit'){
+const name=prompt('Medikament',m.name);if(name===null)return;
+const dose=prompt('Menge / Dosierung',m.dose);if(dose===null)return;
+const section=prompt('Tageszeit: Morgens, Mittags, Abends oder Vor dem zu Bett gehen',m.section);if(section===null)return;
+if(!sections.includes(section)){alert('Bitte eine der vier Tageszeiten verwenden.');return}
+const note=prompt('Hinweis',m.note);if(note===null)return;Object.assign(m,{name:name.trim(),dose:dose.trim(),section,note:note.trim()});
+}
+renderMeds();save();
+});
+$('makePdf').addEventListener('click',()=>{if(!$('planDate').value){alert('Bitte ein Datum auswählen.');return}printPlan()});
+try{
+const saved=localStorage.getItem('medPlanEditor');
+if(saved){const d=JSON.parse(saved);$('firstName').value=d.firstName||'';$('lastName').value=d.lastName||'';$('planDate').value=d.planDate||todayISO();if(days.some(x=>x.name===d.printDay))$('printDay').value=d.printDay;
+if(Array.isArray(d.days))d.days.forEach(s=>{const target=days.find(x=>x.name===s.name);if(target&&/^#[0-9a-f]{6}$/i.test(s.color))target.color=s.color});
+if(Array.isArray(d.meds))meds=d.meds.map(m=>({...m,day:m.day||d.printDay||$('printDay').value,active:m.active!==false}));
+renderColors();
+}
+}catch(e){console.warn('Lokale Daten konnten nicht geladen werden.',e)}
+renderMeds();renderDayChip();
+})();
+</script>
+</body>
+</html>
