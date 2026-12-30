@@ -1,10 +1,10 @@
 :root {
-    --paper: #eeeae1;
-    --ink: #171916;
-    --muted: #77796f;
-    --line: #c9c5ba;
-    --acid: #d6ff3f;
-    --red: #ef5b43;
+    --paper: #083607;
+    --ink: #408438;
+    --muted: #ff9500;
+    --line: #092e12;
+    --acid: #043407;
+    --red: #ff9500;
 
     --mono: "Space Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --sans: Arial, Helvetica, sans-serif;
@@ -235,16 +235,16 @@ h1 {
 
 .project:hover {
     background-color: var(--acid);
-    padding-left: 22px;
-    padding-right: 22px;
+    /*padding-left: 22px;
+    padding-right: 22px;*/
 }
 
 .project:hover .project-name {
-    transform: translateX(4px);
+    /*transform: translateX(4px);*/
 }
 
 .project:hover .project-arrow {
-    transform: translate(3px, -3px);
+    /*transform: translate(3px, -3px);*/
 }
 
 
