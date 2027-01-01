@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="de">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,17 +10,24 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f5f4f0;
-      --ink: #20211f;
-      --muted: #777970;
-      --line: #deded6;
-      --accent: #6d765c;
-      --card: #fbfaf7;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --paper: #1b0847;
+      --ink: #ff00b3;
+      --muted: var(--ink);
+      --line: var(--ink);
+      --accent: var(--ink);
+      --card: #b284bd;
+      --serif: "Space Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Arial, Helvetica, sans-serif;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       background: var(--paper);
@@ -27,100 +35,263 @@
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
-    a:focus-visible, button:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 4px;
+
+    a {
+      color: inherit;
+      text-decoration: none;
     }
-    .wrap { width: min(100% - 40px, 980px); margin-inline: auto; }
-    header { padding: 27px 0 0; }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .wrap {
+      width: min(100% - 40px, 980px);
+      margin-inline: auto;
+    }
+
+    header {
+      padding: 27px 0 0;
+    }
+
     .topline {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 17px; border-bottom: 1px solid var(--line);
-      color: var(--muted); font-size: 10px; letter-spacing: .16em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .16em;
       text-transform: uppercase;
     }
-    .mark { color: var(--ink); font-weight: 700; letter-spacing: .12em; }
-    .hero { padding: 58px 0 42px; }
-    .eyebrow {
-      color: var(--accent); font-size: 10px; font-weight: 700;
-      letter-spacing: .2em; text-transform: uppercase;
+
+    .mark {
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: .12em;
     }
+
+    .hero {
+      padding: 58px 0 42px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
     h1 {
-      margin: 13px 0 12px; font: 400 clamp(44px, 10vw, 82px)/.98 var(--serif);
+      margin: 13px 0 12px;
+      font: 400 clamp(44px, 10vw, 82px)/.98 var(--serif);
       letter-spacing: -.055em;
     }
-    .intro { max-width: 470px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .intro {
+      max-width: 470px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
     .hero-meta {
-      display: flex; gap: 20px; flex-wrap: wrap; margin-top: 26px;
-      color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
     }
-    .hero-meta span::before { content: "—"; margin-right: 8px; color: var(--accent); }
+
+    .hero-meta span::before {
+      content: "—";
+      margin-right: 8px;
+      color: var(--accent);
+    }
+
     .toolbar {
-      position: sticky; top: 0; z-index: 5; padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 12px 0;
       background: color-mix(in srgb, var(--paper) 92%, transparent);
-      backdrop-filter: blur(14px); border-block: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      border-block: 1px solid var(--line);
     }
-    .tools { display: flex; gap: 10px; align-items: center; }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
     .search {
-      min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 2px;
-      background: var(--card); padding: 12px 13px; color: var(--ink);
-      font: inherit; font-size: 13px;
+      min-width: 0;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--card);
+      padding: 12px 13px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
     }
-    .count { color: var(--muted); font-size: 11px; white-space: nowrap; }
-    main { padding: 35px 0 70px; }
-    .section { margin-bottom: 50px; scroll-margin-top: 85px; }
+
+    .count {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 35px 0 70px;
+    }
+
+    .section {
+      margin-bottom: 50px;
+      scroll-margin-top: 85px;
+    }
+
     .section-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      gap: 16px; padding-bottom: 13px; border-bottom: 1px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--ink);
       margin-bottom: 8px;
     }
-    h2 { margin: 0; font: 400 28px/1.1 var(--serif); letter-spacing: -.035em; }
-    .number { color: var(--muted); font-size: 10px; letter-spacing: .15em; }
-    .subhead {
-      margin: 24px 0 7px; color: var(--accent); font-size: 10px;
-      font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+
+    h2 {
+      margin: 0;
+      font: 400 28px/1.1 var(--serif);
+      letter-spacing: -.035em;
     }
+
+    .number {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .15em;
+    }
+
+    .subhead {
+      margin: 24px 0 7px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
     .item {
-      display: grid; grid-template-columns: 1fr auto; align-items: center;
-      gap: 15px; min-height: 47px; padding: 11px 2px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 15px;
+      min-height: 47px;
+      padding: 11px 2px;
       border-bottom: 1px solid var(--line);
     }
-    .item a { font-size: 13px; line-height: 1.4; }
-    .item a:hover { color: var(--accent); }
+
+    .item a {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .item a:hover {
+      color: var(--accent);
+    }
+
     .tag {
-      color: var(--muted); font-size: 9px; letter-spacing: .1em;
-      text-transform: uppercase; text-align: right;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-align: right;
     }
+
     .grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 34px;
     }
-    .empty { display: none; padding: 35px 0; color: var(--muted); font: 20px var(--serif); }
+
+    .empty {
+      display: none;
+      padding: 35px 0;
+      color: var(--muted);
+      font: 20px var(--serif);
+    }
+
     footer {
-      border-top: 1px solid var(--line); padding: 18px 0 28px;
-      color: var(--muted); font-size: 10px; letter-spacing: .1em;
-      display: flex; justify-content: space-between; gap: 15px; text-transform: uppercase;
+      border-top: 1px solid var(--line);
+      padding: 18px 0 28px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .1em;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      text-transform: uppercase;
     }
+
     @media (max-width: 600px) {
-      .wrap { width: min(100% - 32px, 980px); }
-      header { padding-top: 19px; }
-      .hero { padding: 47px 0 32px; }
-      .intro { font-size: 13px; }
-      .grid { grid-template-columns: 1fr; }
-      .section { margin-bottom: 39px; }
-      .item { min-height: 45px; }
-      .count { font-size: 10px; }
-      footer { flex-direction: column; }
+      .wrap {
+        width: min(100% - 32px, 980px);
+      }
+
+      header {
+        padding-top: 19px;
+      }
+
+      .hero {
+        padding: 47px 0 32px;
+      }
+
+      .intro {
+        font-size: 13px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        margin-bottom: 39px;
+      }
+
+      .item {
+        min-height: 45px;
+      }
+
+      .count {
+        font-size: 10px;
+      }
+
+      footer {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
+
 <body>
   <header class="wrap">
     <div class="topline"><span class="mark">S / H</span><span>Character archive · D&amp;D 5e</span></div>
     <div class="hero">
       <div class="eyebrow">The field index · 2024 rules</div>
       <h1>Sedrik <span style="color:var(--accent)">&amp;</span> Helios</h1>
-      <p class="intro">Ein kuratierter Überblick über Herkunft, Klassenmerkmale, Zauber, Talente und Ausrüstung. Alle Referenzen an einem Ort.</p>
-      <div class="hero-meta"><span>Artificer</span><span>Battle Smith</span><span>Reference 01</span></div>
+      <p class="intro">Ein kuratierter Überblick über Herkunft, Klassenmerkmale, Zauber, Talente und Ausrüstung. Alle
+        Referenzen an einem Ort.</p>
+      <div class="hero-meta"><span>Artificer</span><span>Battle Smith</span><span></span></div>
     </div>
   </header>
 
@@ -133,101 +304,147 @@
 
   <main class="wrap" id="index">
     <section class="section" data-section>
-      <div class="section-head"><h2>01 / Herkunft &amp; Aufbau</h2><span class="number">CHARACTER</span></div>
+      <div class="section-head">
+        <h2>01 / Herkunft &amp; Aufbau</h2><span class="number">CHARACTER</span>
+      </div>
       <div class="grid">
         <div>
           <div class="subhead">Spezies &amp; Hintergrund</div>
-          <div class="item"><a href="https://dnd5e.wikidot.com/lineage:autognome-ua" target="_blank" rel="noopener">Autognome (UA)</a><span class="tag">Lineage</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/background:house-medani-heir" target="_blank" rel="noopener">House Medani Heir</a><span class="tag">Background</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mark-of-detection" target="_blank" rel="noopener">Mark of Detection</a><span class="tag">Dragonmark</span></div>
+          <div class="item"><a href="https://dnd5e.wikidot.com/lineage:autognome-ua" target="_blank"
+              rel="noopener">Autognome (UA)</a><span class="tag">Lineage</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/background:house-medani-heir" target="_blank"
+              rel="noopener">House Medani Heir</a><span class="tag">Background</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mark-of-detection" target="_blank"
+              rel="noopener">Mark of Detection</a><span class="tag">Dragonmark</span></div>
         </div>
         <div>
           <div class="subhead">Klasse &amp; Talente</div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/artificer:main#Spellcasting" target="_blank" rel="noopener">Artificer — 2024</a><span class="tag">Class</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/artificer:battle-smith" target="_blank" rel="noopener">Battle Smith</a><span class="tag">Subclass</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mythal-touched" target="_blank" rel="noopener">Mythal Touched</a><span class="tag">Feat</span></div>
-          <div class="item"><a href="https://chicken-dinner.com/5e/5e-point-buy.html#customrace%26NA%268%2615%2614%2615%2610%268%260%260%2627%2615%268%2619%2615%2612%269%267%265%264%263%262%261%260%261%262%264%266%269%264%265%264%266%264%264" target="_blank" rel="noopener">Point Buy Calculator</a><span class="tag">Ability scores</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/artificer:main#Spellcasting" target="_blank"
+              rel="noopener">Artificer — 2024</a><span class="tag">Class</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/artificer:battle-smith" target="_blank"
+              rel="noopener">Battle Smith</a><span class="tag">Subclass</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mythal-touched" target="_blank"
+              rel="noopener">Mythal Touched</a><span class="tag">Feat</span></div>
+          <div class="item"><a
+              href="https://chicken-dinner.com/5e/5e-point-buy.html#customrace%26NA%268%2615%2614%2615%2610%268%260%260%2627%2615%268%2619%2615%2612%269%267%265%264%263%262%261%260%261%262%264%266%269%264%265%264%266%264%264"
+              target="_blank" rel="noopener">Point Buy Calculator</a><span class="tag">Ability scores</span></div>
         </div>
       </div>
     </section>
 
     <section class="section" data-section>
-      <div class="section-head"><h2>02 / Zauber</h2><span class="number">SPELLBOOK</span></div>
+      <div class="section-head">
+        <h2>02 / Zauber</h2><span class="number">SPELLBOOK</span>
+      </div>
       <div class="subhead">Cantrips · Zaubertricks</div>
       <div class="grid">
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:guidance" target="_blank" rel="noopener">Guidance</a><span class="tag">Divination</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:mending" target="_blank" rel="noopener">Mending</a><span class="tag">Utility</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:guidance" target="_blank"
+              rel="noopener">Guidance</a><span class="tag">Divination</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:mending" target="_blank"
+              rel="noopener">Mending</a><span class="tag">Utility</span></div>
         </div>
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:prestidigitation" target="_blank" rel="noopener">Prestidigitation</a><span class="tag">Utility</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:prestidigitation" target="_blank"
+              rel="noopener">Prestidigitation</a><span class="tag">Utility</span></div>
         </div>
       </div>
 
       <div class="subhead">Level 1</div>
       <div class="grid">
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:cure-wounds" target="_blank" rel="noopener">Cure Wounds</a><span class="tag">Healing</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-evil-and-good" target="_blank" rel="noopener">Detect Evil and Good</a><span class="tag">Detection</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-magic" target="_blank" rel="noopener">Detect Magic</a><span class="tag">Detection</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-poison-and-disease" target="_blank" rel="noopener">Detect Poison and Disease</a><span class="tag">Detection</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:faerie-fire" target="_blank" rel="noopener">Faerie Fire</a><span class="tag">Control</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:feather-fall" target="_blank" rel="noopener">Feather Fall</a><span class="tag">Protection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:cure-wounds" target="_blank" rel="noopener">Cure
+              Wounds</a><span class="tag">Healing</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-evil-and-good" target="_blank"
+              rel="noopener">Detect Evil and Good</a><span class="tag">Detection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-magic" target="_blank"
+              rel="noopener">Detect Magic</a><span class="tag">Detection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:detect-poison-and-disease" target="_blank"
+              rel="noopener">Detect Poison and Disease</a><span class="tag">Detection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:faerie-fire" target="_blank"
+              rel="noopener">Faerie Fire</a><span class="tag">Control</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:feather-fall" target="_blank"
+              rel="noopener">Feather Fall</a><span class="tag">Protection</span></div>
         </div>
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:grease" target="_blank" rel="noopener">Grease</a><span class="tag">Control</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:heroism" target="_blank" rel="noopener">Heroism</a><span class="tag">Support</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:identify" target="_blank" rel="noopener">Identify</a><span class="tag">Knowledge</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:sanctuary" target="_blank" rel="noopener">Sanctuary</a><span class="tag">Protection</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:shield" target="_blank" rel="noopener">Shield</a><span class="tag">Defense</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:grease" target="_blank"
+              rel="noopener">Grease</a><span class="tag">Control</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:heroism" target="_blank"
+              rel="noopener">Heroism</a><span class="tag">Support</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:identify" target="_blank"
+              rel="noopener">Identify</a><span class="tag">Knowledge</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:sanctuary" target="_blank"
+              rel="noopener">Sanctuary</a><span class="tag">Protection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:shield" target="_blank"
+              rel="noopener">Shield</a><span class="tag">Defense</span></div>
         </div>
       </div>
 
       <div class="subhead">Level 2</div>
       <div class="grid">
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:arcane-lock" target="_blank" rel="noopener">Arcane Lock</a><span class="tag">Utility</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:enlarge-reduce" target="_blank" rel="noopener">Enlarge / Reduce</a><span class="tag">Support</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:see-invisibility" target="_blank" rel="noopener">See Invisibility</a><span class="tag">Detection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:arcane-lock" target="_blank"
+              rel="noopener">Arcane Lock</a><span class="tag">Utility</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:enlarge-reduce" target="_blank"
+              rel="noopener">Enlarge / Reduce</a><span class="tag">Support</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:see-invisibility" target="_blank"
+              rel="noopener">See Invisibility</a><span class="tag">Detection</span></div>
         </div>
         <div>
-          <div class="item"><a href="https://dnd5e.wikidot.com/spell:vortex-warp" target="_blank" rel="noopener">Vortex Warp</a><span class="tag">Teleportation</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:warding-bond" target="_blank" rel="noopener">Warding Bond</a><span class="tag">Protection</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/spell:shining-smite" target="_blank" rel="noopener">Shining Smite</a><span class="tag">Radiant</span></div>
+          <div class="item"><a href="https://dnd5e.wikidot.com/spell:vortex-warp" target="_blank" rel="noopener">Vortex
+              Warp</a><span class="tag">Teleportation</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:warding-bond" target="_blank"
+              rel="noopener">Warding Bond</a><span class="tag">Protection</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/spell:shining-smite" target="_blank"
+              rel="noopener">Shining Smite</a><span class="tag">Radiant</span></div>
         </div>
       </div>
 
       <div class="subhead">Weitere Referenz</div>
-      <div class="item"><a href="https://dnd2024.wikidot.com/spell:tortoise-shell" target="_blank" rel="noopener">Tortoise Shell</a><span class="tag">Spell reference</span></div>
-      <div class="item"><a href="https://dnd2024.wikidot.com/artificer:spell-list" target="_blank" rel="noopener">Artificer Spell List</a><span class="tag">Spell list</span></div>
+      <div class="item"><a href="https://dnd2024.wikidot.com/spell:tortoise-shell" target="_blank"
+          rel="noopener">Tortoise Shell</a><span class="tag">Spell reference</span></div>
+      <div class="item"><a href="https://dnd2024.wikidot.com/artificer:spell-list" target="_blank"
+          rel="noopener">Artificer Spell List</a><span class="tag">Spell list</span></div>
     </section>
 
     <section class="section" data-section>
-      <div class="section-head"><h2>03 / Talente</h2><span class="number">FEATS</span></div>
+      <div class="section-head">
+        <h2>03 / Talente</h2><span class="number">FEATS</span>
+      </div>
       <div class="grid">
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mythal-touched" target="_blank" rel="noopener">Mythal Touched</a><span class="tag">Feat</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mythal-touched" target="_blank"
+              rel="noopener">Mythal Touched</a><span class="tag">Feat</span></div>
         </div>
         <div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mark-of-detection" target="_blank" rel="noopener">Mark of Detection</a><span class="tag">Dragonmark</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/feat:mark-of-detection" target="_blank"
+              rel="noopener">Mark of Detection</a><span class="tag">Dragonmark</span></div>
         </div>
       </div>
     </section>
 
     <section class="section" data-section>
-      <div class="section-head"><h2>04 / Ausrüstung</h2><span class="number">EQUIPMENT</span></div>
+      <div class="section-head">
+        <h2>04 / Ausrüstung</h2><span class="number">EQUIPMENT</span>
+      </div>
       <div class="grid">
         <div>
           <div class="subhead">Waffen</div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/equipment:weapon" target="_blank" rel="noopener">Weapons</a><span class="tag">Equipment</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:dazzling-weapon" target="_blank" rel="noopener">Dazzling Weapon</a><span class="tag">Magic item</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:weapon-1-2-or-3" target="_blank" rel="noopener">Weapon +1 / +2 / +3</a><span class="tag">Magic item</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/equipment:weapon" target="_blank"
+              rel="noopener">Weapons</a><span class="tag">Equipment</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:dazzling-weapon" target="_blank"
+              rel="noopener">Dazzling Weapon</a><span class="tag">Magic item</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:weapon-1-2-or-3" target="_blank"
+              rel="noopener">Weapon +1 / +2 / +3</a><span class="tag">Magic item</span></div>
         </div>
         <div>
           <div class="subhead">Schutz &amp; Gegenstände</div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:repulsion-shield" target="_blank" rel="noopener">Repulsion Shield</a><span class="tag">Magic item</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:shield-1-2-or-3" target="_blank" rel="noopener">Shield +1 / +2 / +3</a><span class="tag">Magic item</span></div>
-          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:lantern-of-revealing" target="_blank" rel="noopener">Lantern of Revealing</a><span class="tag">Wondrous item</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:repulsion-shield" target="_blank"
+              rel="noopener">Repulsion Shield</a><span class="tag">Magic item</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:shield-1-2-or-3" target="_blank"
+              rel="noopener">Shield +1 / +2 / +3</a><span class="tag">Magic item</span></div>
+          <div class="item"><a href="https://dnd2024.wikidot.com/magic-item:lantern-of-revealing" target="_blank"
+              rel="noopener">Lantern of Revealing</a><span class="tag">Wondrous item</span></div>
         </div>
       </div>
     </section>
@@ -271,4 +488,5 @@
     filterIndex();
   </script>
 </body>
+
 </html>
