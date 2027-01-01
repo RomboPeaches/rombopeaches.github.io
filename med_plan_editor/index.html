@@ -159,8 +159,13 @@
       border: 1px solid #0002
     }
 
+    #pk_table {
+      background-color: none;
+    }
+
     table {
       width: 100%;
+      height: 100%;
       border-collapse: collapse;
       margin-top: 12px
     }
@@ -387,7 +392,8 @@
     }
 
     #printArea {
-      display: none
+      display: none;
+      display: block
     }
 
     @page {
@@ -403,6 +409,53 @@
       --day-color: #dce8f5
     }
 
+    #kevin {
+      display: flex;
+      flex-direction: column;
+      /*background-color: hotpink;*/
+      width: 160%;
+    }
+
+    .red {
+      color: red;
+      font-size: 16px;
+      padding-bottom: 0;
+      margin: 0;
+    }
+
+    .entry-box-1 {
+      display: flex;
+      flex-direction: column-row;
+      flex-grow: 1;
+      width: 100%;
+      padding: 0px;
+      padding-bottom: 0px;
+      margin: 0px;
+    }
+
+
+    .entry-box-2 {
+      display: flex;
+      flex-direction: column-row;
+      flex-grow: 1;
+      width: 100%;
+      height: 100%;
+      padding: 0px;
+      padding-bottom: 10px;
+      margin: 0px;
+    }
+
+    #n-left,
+    #n-right {
+      background-color: rgb(255, 198, 65);
+      width: 50%;
+      outline: 1px solid black;
+      text-align: center;
+      font-size: 13px;
+    }
+
+
+
     .print-top {
       background: var(--day-color);
       border: 0;
@@ -411,34 +464,42 @@
       margin-bottom: 17px;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
-      box-shadow: inset 0 0 0 1px #26374612
+      box-shadow: inset 0 0 0 1px #26374612;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
     }
 
     .print-top h1 {
       font: 600 25pt/1.1 Georgia, serif;
-      margin: 0 0 13px;
+      margin: 0 0 5px;
       color: #1f2c36;
       letter-spacing: -.3px
     }
 
     .print-meta {
+      width: 100%;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: flex-start;
       gap: 14px;
       flex-wrap: wrap;
-      font-size: 12pt
+      flex-direction: column;
+      font-size: 12pt;
+      /*background-color: yellowgreen;*/
+      height: 100%;
     }
 
     .print-person {
-      font: 600 16pt/1.2 Georgia, serif;
-      color: #1f2c36
+      font: 600 11pt/1.2 Georgia, serif;
+      color: #1f2c36;
+      text-align: end;
     }
 
     .print-date {
       font: 700 17pt/1.2 "Segoe UI", Arial, sans-serif;
       color: #1f2c36;
-      text-align: right
+      text-align: left;
     }
 
     .print-date-label {
@@ -469,7 +530,17 @@
       border: 1px solid #e1e6e9;
       border-radius: 13px;
       padding: 10px 12px 7px;
-      background: #fff
+      background: #fff;
+      width: 100%;
+    }
+
+    .print-section-2 {
+      break-inside: avoid;
+      /*border: 1px solid #e1e6e9;*/
+      border-radius: 13px;
+      padding: 0;
+      /*background: #fff;*/
+      width: 100%;
     }
 
     .print-section h2 {
@@ -594,6 +665,7 @@
     </section>
   </main>
   <div id="printArea" aria-hidden="true"></div>
+  <div id="printArea" aria-hidden="false"></div>
   <script>
     (() => {
       'use strict';
@@ -632,9 +704,35 @@
           return `<section class="print-section"><h2>${esc(section)}</h2>${rows.length ? `<table class="print-table"><tbody>${rows.map(m => `<tr><td style="width:31px"><span class="print-check"></span></td><td><span class="print-name">${esc(m.name)}</span>${m.dose ? ` <span class="print-dose">– ${esc(m.dose)}</span>` : ''}${m.note ? `<br><span class="print-dose">${esc(m.note)}</span>` : ''}${!m.active ? '<span class="paused">(pausiert)</span>' : ''}</td></tr>`).join('')}</tbody></table>` : '<div style="padding:6px 3px;color:#59636b">—</div>'}</section>`;
         }).join('');
         $('printArea').innerHTML = `<article class="print-sheet" style="--day-color:${color}">
-<div class="print-top"><h1>Medikamentenplan</h1><div class="print-meta"><div class="print-person">${esc($('firstName').value)} ${esc($('lastName').value)}</div><div class="print-date"><span class="print-date-label">Datum</span>${esc(germanDate($('planDate').value))}</div></div><div class="print-day">${esc(day)}</div></div>
-${blocks}
-<section class="print-section"><h2>Schmerzmittel nach Bedarf</h2><div class="pain-lines"><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div><div class="pain-line">Menge:</div><div class="pain-line">Uhrzeit:</div></div></section>
+            <div class="print-top">
+              
+              <div id="kevin">
+                <h1>Medikamentenplan</h1>
+                
+                
+                <div class="print-meta">
+                  <div class="print-person">${esc($('firstName').value)} ${esc($('lastName').value)}</div>
+                  <div class="print-date"><span class="print-date-label"></span>${esc(germanDate($('planDate').value))}</div>
+                <!--div class="print-date"><span class="print-date-label"></span>${esc(germanDate($('planDate').value))}</div-->
+              </div>
+
+              </div>
+
+              <section class="print-section-2">
+                <h2 class="red">Schmerzmittel nach Bedarf</h2>
+                <div class="entry-box-1">
+                <div id="n-left">Uhrzeit</div>
+                <div id="n-right">Menge</div>
+                </div>
+                <div class="entry-box-2
+                ">
+                  <div id="n-left"></div>
+                  <div id="n-right"></div>
+                </div>
+              </section>   
+
+          </div>
+  ${blocks}
 
 </article>`;
         $('printArea').setAttribute('aria-hidden', 'false'); window.print(); $('printArea').setAttribute('aria-hidden', 'true');
